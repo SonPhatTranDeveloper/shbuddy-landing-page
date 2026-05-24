@@ -1,0 +1,3977 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHBuddy từ SHBank SAHA — Trợ lý ngân hàng AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" crossorigin="anonymous"></script>
+  <style>
+/* SHBuddy — warm, original banking-assistant aesthetic */
+
+:root {
+  --peach-50:  #FFF6EE;
+  --peach-100: #FFE8D2;
+  --peach-200: #FFD4AC;
+  --orange-300: #FFB266;
+  --orange-400: #FF9436;
+  --orange-500: #FB7A1F;
+  --orange-600: #E45F0A;
+  --orange-700: #B84802;
+  --ink-900: #2A1A0E;
+  --ink-700: #4A3424;
+  --ink-500: #7A6353;
+  --ink-300: #B4A296;
+  --ink-100: #ECE4DC;
+  --sand:    #FBF6F0;
+  --white:   #FFFFFF;
+  --success: #14A37F;
+  --danger:  #E5484D;
+  --shadow-card: 0 8px 20px -8px rgba(180, 80, 10, 0.18), 0 2px 4px -2px rgba(120, 60, 20, 0.08);
+  --shadow-soft: 0 4px 12px -6px rgba(120, 60, 20, 0.12);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  font-family: 'Be Vietnam Pro', -apple-system, system-ui, sans-serif;
+  background: #1d1410;
+  color: var(--ink-900);
+  -webkit-font-smoothing: antialiased;
+}
+#root-v2 { width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
+
+/* Stage backdrop with subtle warm glow */
+.stage {
+  width: 100vw; height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(60% 50% at 50% 40%, rgba(251,122,31,0.22) 0%, rgba(251,122,31,0.05) 50%, transparent 75%),
+    #1d1410;
+}
+.phone-fit {
+  /* JS sets --s on this element; we scale the child phone */
+  display: flex; align-items: center; justify-content: center;
+}
+.phone-fit > * {
+  transform: scale(var(--s, 1));
+  transform-origin: center center;
+}
+
+/* Phone screen container */
+.shb-screen {
+  width: 100%; height: 100%;
+  position: relative; overflow: hidden;
+  background: var(--sand);
+  font-family: 'Be Vietnam Pro', system-ui, sans-serif;
+  color: var(--ink-900);
+}
+
+/* Warm hero gradient used on welcome */
+.warm-hero {
+  background:
+    radial-gradient(120% 70% at 80% 0%, #FFC785 0%, #FF9436 35%, #F2701A 65%, #D9530A 100%);
+}
+.warm-hero-soft {
+  background:
+    radial-gradient(140% 90% at 50% 0%, #FFEBD2 0%, #FFD2A6 40%, #FFB871 75%, #FF9C4A 100%);
+}
+
+/* Hide scrollbar within phones */
+.shb-screen ::-webkit-scrollbar { display: none; }
+.shb-screen * { scrollbar-width: none; }
+
+/* small util */
+.row { display: flex; align-items: center; }
+.col { display: flex; flex-direction: column; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 12px; border-radius: 999px;
+  background: rgba(255,255,255,0.85); color: var(--ink-900);
+  font-size: 13px; font-weight: 500;
+  border: 1px solid rgba(255,255,255,0.6);
+  backdrop-filter: blur(6px);
+}
+
+/* simple key-frames */
+@keyframes shb-fade-up {
+  from { transform: translateY(8px); }
+  to { transform: translateY(0); }
+}
+@keyframes shb-bubble-in {
+  0% { opacity: 0; transform: translateY(6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes shb-fade {
+  from { opacity: 0; } to { opacity: 1; }
+}
+@keyframes shb-pulse {
+  0%,100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.95; transform: scale(1.25); }
+}
+.fade-up { animation: shb-fade-up 380ms ease both; }
+.fade-in { animation: shb-fade 280ms ease both; }
+
+/* typing dots */
+.typing-dots span {
+  display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--ink-500); margin: 0 2px;
+  animation: shb-pulse 1.1s infinite ease-in-out;
+}
+.typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+.typing-dots span:nth-child(3) { animation-delay: 0.30s; }
+
+/* ── Lì xì red envelope ─────────────────────────────────── */
+.lixi {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 7;
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 80% at 20% 0%, #FF7A7A 0%, #C8232C 45%, #8B0E14 100%);
+  box-shadow: 0 12px 28px -10px rgba(160,20,30,0.55), inset 0 1px 0 rgba(255,255,255,0.25);
+  overflow: hidden;
+  cursor: pointer;
+  user-select: none;
+}
+.lixi-pattern {
+  position: absolute; inset: 0; opacity: 0.22; mix-blend-mode: screen;
+  background:
+    radial-gradient(circle at 20% 20%, #fff 0 1.2px, transparent 1.4px),
+    radial-gradient(circle at 80% 30%, #fff 0 1px,   transparent 1.2px),
+    radial-gradient(circle at 50% 70%, #fff 0 1.2px, transparent 1.4px),
+    radial-gradient(circle at 30% 85%, #fff 0 1px,   transparent 1.2px);
+  background-size: 24px 24px;
+}
+.lixi-flap {
+  position: absolute; top: 0; left: 0; right: 0; height: 50%;
+  background: linear-gradient(180deg, #E92F36 0%, #B41218 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 60%, 50% 100%, 0 60%);
+  transform-origin: top center;
+  transition: transform 700ms cubic-bezier(.5,.1,.2,1), opacity 400ms ease;
+  z-index: 2;
+  box-shadow: inset 0 -8px 12px -8px rgba(0,0,0,0.4);
+}
+.lixi.open .lixi-flap {
+  transform: rotateX(-180deg);
+  opacity: 0.92;
+}
+.lixi-seal {
+  position: absolute; top: 18%; left: 50%; transform: translateX(-50%);
+  width: 56px; height: 56px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #FFD66B, #C99317);
+  box-shadow: 0 4px 8px -2px rgba(0,0,0,0.35);
+  display: flex; align-items: center; justify-content: center;
+  font-family: serif; font-size: 28px; color: #8B0E14; font-weight: 700;
+  z-index: 3;
+  transition: transform 500ms ease, opacity 500ms ease;
+}
+.lixi.open .lixi-seal {
+  transform: translateX(-50%) translateY(-30px) scale(0.7);
+  opacity: 0;
+}
+.lixi-amount {
+  position: absolute; bottom: 14%; left: 0; right: 0;
+  text-align: center; color: #FFE9A8; z-index: 1;
+  font-family: 'Be Vietnam Pro', sans-serif;
+  transform: translateY(8px);
+  opacity: 0;
+  transition: opacity 500ms ease 250ms, transform 500ms ease 250ms;
+}
+.lixi.open .lixi-amount {
+  opacity: 1; transform: translateY(0);
+}
+.lixi-amount-num {
+  font-size: 30px; font-weight: 800; letter-spacing: 0.5px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.35);
+}
+.lixi-amount-label {
+  font-size: 11px; font-weight: 500; opacity: 0.9;
+  margin-top: 2px; letter-spacing: 0.4px; text-transform: uppercase;
+}
+.lixi-coins {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  transition: opacity 400ms ease 400ms;
+}
+.lixi.open .lixi-coins { opacity: 1; }
+.lixi-coin {
+  position: absolute; width: 8px; height: 8px; border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #FFE57A, #C99317);
+  animation: lixi-coin-fall 1.4s ease-out forwards;
+  opacity: 0;
+}
+.lixi.open .lixi-coin { animation-delay: var(--d, 0s); }
+@keyframes lixi-coin-fall {
+  0%   { opacity: 0; transform: translateY(0) rotate(0deg); }
+  20%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(60px) rotate(720deg); }
+}
+.lixi-greeting {
+  position: absolute; top: 8%; left: 0; right: 0;
+  text-align: center; color: #FFE9A8;
+  font-family: serif; font-size: 14px; font-weight: 600;
+  letter-spacing: 1.5px; opacity: 0;
+  transition: opacity 400ms ease 400ms;
+  z-index: 4;
+}
+.lixi.open .lixi-greeting { opacity: 0.95; }
+
+/* ── Modal overlay (Face ID + Hold) ─────────────────────── */
+.shb-modal-overlay {
+  position: absolute; inset: 0; z-index: 100;
+  background: rgba(28,18,12,0.55);
+  backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  animation: shb-fade 200ms ease both;
+}
+.shb-modal {
+  width: 84%; background: #fff; border-radius: 22px;
+  padding: 22px 20px 18px; text-align: center;
+  box-shadow: 0 20px 50px -12px rgba(0,0,0,0.4);
+  animation: shb-pop 280ms cubic-bezier(.2,.9,.3,1.2) both;
+}
+@keyframes shb-pop {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+/* Face ID scan animation */
+.faceid-ring {
+  width: 88px; height: 88px; margin: 4px auto 14px;
+  border-radius: 22px; position: relative;
+  background: linear-gradient(135deg, var(--peach-100), var(--peach-50));
+  display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.faceid-ring::before {
+  content: ''; position: absolute; inset: 6px;
+  border: 2.5px solid var(--orange-500); border-radius: 16px;
+  animation: faceid-pulse 1.4s ease-in-out infinite;
+}
+@keyframes faceid-pulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(251,122,31,0.5); }
+  50%     { box-shadow: 0 0 0 10px rgba(251,122,31,0); }
+}
+.faceid-icon {
+  font-size: 40px; z-index: 2; filter: hue-rotate(-15deg);
+}
+.faceid-scanline {
+  position: absolute; left: 8px; right: 8px; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--orange-500), transparent);
+  animation: faceid-scan 1.6s ease-in-out infinite;
+}
+@keyframes faceid-scan {
+  0%,100% { top: 12px; opacity: 0.4; }
+  50%     { top: 72px; opacity: 1; }
+}
+
+/* Countdown ring */
+.countdown-ring {
+  width: 96px; height: 96px; margin: 0 auto 14px; position: relative;
+}
+.countdown-ring svg { transform: rotate(-90deg); }
+.countdown-ring .ring-track { stroke: var(--peach-100); }
+.countdown-ring .ring-fill  { stroke: var(--orange-500); transition: stroke-dashoffset 100ms linear; }
+.countdown-ring .ring-num {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px; font-weight: 800; color: var(--orange-600);
+  font-variant-numeric: tabular-nums;
+}
+  </style>
+  <style>
+/* SHBuddy Architecture — diagram styles */
+
+:root {
+  --peach-50:  #FFF6EE;
+  --peach-100: #FFE8D2;
+  --peach-200: #FFD4AC;
+  --orange-300: #FFB266;
+  --orange-400: #FF9436;
+  --orange-500: #FB7A1F;
+  --orange-600: #E45F0A;
+  --orange-700: #B84802;
+  --ink-900: #2A1A0E;
+  --ink-700: #4A3424;
+  --ink-500: #7A6353;
+  --ink-300: #B4A296;
+  --ink-100: #ECE4DC;
+  --sand:    #FBF6F0;
+  --cream:   #FFFCF7;
+  --white:   #FFFFFF;
+  --success: #14A37F;
+  --danger:  #E5484D;
+  --info:    #2A6FDB;
+  --shadow-card: 0 14px 28px -16px rgba(180, 80, 10, 0.28), 0 4px 8px -4px rgba(120, 60, 20, 0.10);
+  --shadow-glow: 0 0 0 4px rgba(251, 122, 31, 0.16), 0 18px 36px -16px rgba(251,122,31,0.45);
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  font-family: 'Be Vietnam Pro', -apple-system, system-ui, sans-serif;
+  background: var(--sand);
+  color: var(--ink-900);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+#root-arch { width: 100vw; height: 100vh; }
+
+/* ── Stage ─────────────────────────────────────────────── */
+.arch-stage {
+  position: relative;
+  width: 100vw; height: 100vh;
+  display: flex; align-items: center; justify-content: center;
+  background:
+    radial-gradient(60% 50% at 20% 0%, rgba(251,122,31,0.10) 0%, transparent 60%),
+    radial-gradient(50% 50% at 90% 100%, rgba(180,90,30,0.10) 0%, transparent 60%),
+    var(--sand);
+  overflow: hidden;
+}
+.arch-canvas {
+  width: 1440px; height: 900px;
+  position: relative; flex-shrink: 0;
+  transform-origin: center center;
+  background: var(--cream);
+  border-radius: 24px;
+  box-shadow: 0 30px 80px -30px rgba(60, 30, 5, 0.35), 0 8px 18px -8px rgba(60, 30, 5, 0.15);
+  overflow: hidden;
+  display: flex; flex-direction: column;
+}
+
+/* dot grid backdrop */
+.arch-canvas::before {
+  content: ''; position: absolute; inset: 0; z-index: 0;
+  background-image: radial-gradient(circle, rgba(120, 60, 20, 0.08) 1px, transparent 1.4px);
+  background-size: 28px 28px;
+  pointer-events: none;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 50%, black 50%, transparent 100%);
+}
+
+/* ── Top bar ──────────────────────────────────────────── */
+.arch-topbar {
+  display: flex; align-items: center; gap: 16px;
+  padding: 18px 28px;
+  border-bottom: 1px solid var(--ink-100);
+  background: #FFFCF7;
+  position: relative; z-index: 2;
+}
+.arch-title {
+  display: flex; align-items: center; gap: 12px;
+}
+.arch-mark {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, #FFC785, #FB7A1F);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 14px -6px rgba(228,95,10,0.55);
+  color: white; font-weight: 800; font-size: 16px;
+}
+.arch-title-text h1 {
+  margin: 0; font-size: 17px; font-weight: 800; color: var(--ink-900);
+  letter-spacing: 0.1px;
+}
+.arch-title-text p {
+  margin: 0; font-size: 12px; color: var(--ink-500);
+}
+
+.arch-scenario-picker {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 10px 6px 14px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--ink-100);
+  font-size: 13px; color: var(--ink-900); font-weight: 500;
+}
+.arch-scenario-picker select {
+  border: none; background: transparent; font-family: inherit;
+  font-size: 13px; font-weight: 600; color: var(--ink-900);
+  outline: none; cursor: pointer;
+}
+
+/* ── Main body ───────────────────────────────────────── */
+.arch-body {
+  flex: 1; position: relative; display: flex; min-height: 0;
+}
+.arch-diagram {
+  flex: 1; position: relative; padding: 0;
+  min-width: 0;
+}
+.arch-side {
+  width: 380px; flex-shrink: 0;
+  border-left: 1px solid var(--ink-100);
+  background: #FFFDFA;
+  display: flex; flex-direction: column;
+  position: relative; z-index: 2;
+}
+
+/* ── Boxes ───────────────────────────────────────────── */
+.arch-box {
+  position: absolute;
+  background: #fff;
+  border-radius: 18px;
+  border: 1.5px solid var(--ink-100);
+  box-shadow: var(--shadow-card);
+  display: flex; flex-direction: column;
+  transition: box-shadow 240ms ease, border-color 240ms ease, transform 240ms ease;
+  cursor: pointer;
+}
+.arch-box:hover {
+  transform: translateY(-2px);
+  border-color: var(--peach-200);
+}
+.arch-box.active {
+  border-color: var(--orange-500);
+  box-shadow: var(--shadow-glow);
+}
+.arch-box.selected {
+  border-color: var(--orange-600);
+  outline: 3px solid rgba(228,95,10,0.18);
+}
+
+.arch-box-header {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 16px 10px;
+}
+.arch-box-icon {
+  width: 32px; height: 32px; border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.arch-box-icon.memory  { background: linear-gradient(135deg, #E0F2EB, #B8E2D3); color: #0F8F6E; }
+.arch-box-icon.slm     { background: linear-gradient(135deg, #FFE0BD, #FFB266); color: var(--orange-700); }
+.arch-box-icon.skills  { background: linear-gradient(135deg, #DBE7FF, #ABC4FF); color: #2A4FAB; }
+.arch-box-icon.bank    { background: linear-gradient(135deg, #F2E5FF, #D7B8FF); color: #5B2A8C; }
+.arch-box-icon.user    { background: linear-gradient(135deg, #FFE8D2, #FFC785); color: var(--orange-700); }
+
+.arch-box-title {
+  font-size: 14px; font-weight: 800; color: var(--ink-900);
+  letter-spacing: 0.1px;
+}
+.arch-box-subtitle {
+  font-size: 11px; color: var(--ink-500); margin-top: 1px;
+}
+.arch-box-body {
+  padding: 6px 14px 14px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+
+.arch-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 10px; border-radius: 10px;
+  background: var(--sand); border: 1px solid var(--ink-100);
+  font-size: 12px; color: var(--ink-900); font-weight: 500;
+  transition: background 200ms, border-color 200ms;
+}
+.arch-pill.active {
+  background: var(--peach-50); border-color: var(--orange-300);
+  color: var(--orange-700);
+}
+.arch-pill .ico {
+  width: 18px; height: 18px; border-radius: 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,0.05); font-size: 11px;
+}
+.arch-pill.add {
+  border: 1.5px dashed var(--ink-300); color: var(--ink-500);
+  background: transparent;
+}
+
+.arch-mono {
+  font-family: var(--mono);
+  font-size: 11px; color: var(--ink-700);
+  font-weight: 500;
+}
+.arch-tag {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px; border-radius: 999px;
+  font-size: 10px; font-weight: 700; letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+.arch-tag.edge   { background: #E0F2EB; color: #0F8F6E; }
+.arch-tag.server { background: #FFE0BD; color: var(--orange-700); }
+.arch-tag.runtime { background: #E0EEFF; color: #2A4FAB; }
+
+/* sub-card inside a box */
+.arch-subcard {
+  background: var(--sand);
+  border: 1px solid var(--ink-100);
+  border-radius: 12px;
+  padding: 9px 12px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.arch-subcard.active {
+  background: var(--peach-50);
+  border-color: var(--orange-300);
+}
+.arch-subcard h4 {
+  margin: 0; font-size: 11.5px; font-weight: 700; color: var(--ink-900);
+  display: flex; align-items: center; gap: 6px;
+  white-space: nowrap;
+}
+.arch-subcard p {
+  margin: 0; font-size: 10.5px; color: var(--ink-500); line-height: 1.4;
+}
+
+/* ── SVG edge layer ──────────────────────────────────── */
+.arch-svg {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  pointer-events: none; z-index: 1;
+}
+.arch-edge {
+  fill: none; stroke: rgba(180, 130, 90, 0.45);
+  stroke-width: 2; stroke-linecap: round;
+  stroke-dasharray: 4 6;
+}
+.arch-edge.active {
+  stroke: var(--orange-500); stroke-width: 2.5;
+  stroke-dasharray: none;
+  filter: drop-shadow(0 2px 6px rgba(251,122,31,0.35));
+}
+.arch-packet {
+  fill: var(--orange-500);
+  filter: drop-shadow(0 0 6px rgba(251,122,31,0.7));
+}
+.arch-packet-label {
+  font-family: var(--mono); font-size: 10px; font-weight: 600;
+  fill: var(--ink-900);
+}
+.arch-packet-bg {
+  fill: #fff; stroke: var(--orange-500); stroke-width: 1.5;
+  filter: drop-shadow(0 4px 8px rgba(228,95,10,0.25));
+}
+
+/* ── Timeline / Stepper ─────────────────────────────────── */
+.arch-timeline {
+  position: absolute; left: 28px; right: 28px; bottom: 24px;
+  background: #FFFFFF;
+  border-radius: 14px;
+  border: 1px solid var(--ink-100);
+  box-shadow: 0 8px 18px -8px rgba(120,60,20,0.18);
+  padding: 12px 16px;
+  display: flex; align-items: center; gap: 14px;
+  z-index: 5;
+}
+.arch-play-btn {
+  width: 38px; height: 38px; border-radius: 50%;
+  background: linear-gradient(135deg, #FFB266, #E45F0A);
+  border: none; color: white; font-size: 14px;
+  cursor: pointer; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 6px 14px -4px rgba(228,95,10,0.45);
+  font-family: inherit;
+}
+.arch-play-btn.secondary {
+  background: #fff; color: var(--ink-700);
+  border: 1px solid var(--ink-100);
+  box-shadow: none; width: 34px; height: 34px;
+  font-size: 13px;
+}
+.arch-timeline-info {
+  flex: 1; min-width: 0;
+}
+.arch-timeline-info .step {
+  font-size: 11px; font-weight: 700; color: var(--orange-600);
+  letter-spacing: 0.4px; text-transform: uppercase;
+}
+.arch-timeline-info .label {
+  font-size: 13px; color: var(--ink-900); font-weight: 600;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.arch-step-dots {
+  display: flex; align-items: center; gap: 6px;
+}
+.arch-step-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: var(--ink-100); border: none;
+  cursor: pointer; padding: 0;
+  transition: background 160ms, transform 160ms;
+}
+.arch-step-dot:hover { transform: scale(1.3); }
+.arch-step-dot.passed { background: #FFC785; }
+.arch-step-dot.active {
+  background: var(--orange-500); transform: scale(1.4);
+  box-shadow: 0 0 0 3px rgba(251,122,31,0.18);
+}
+.arch-nav {
+  display: flex; gap: 6px; align-items: center;
+}
+.arch-nav-btn {
+  border: 1px solid var(--ink-100); background: #fff;
+  padding: 8px 14px; font-size: 12.5px; font-weight: 600;
+  border-radius: 10px; cursor: pointer; color: var(--ink-900);
+  font-family: inherit;
+  transition: background 140ms, border-color 140ms;
+}
+.arch-nav-btn:hover:not(:disabled) {
+  background: var(--peach-50);
+  border-color: var(--peach-200);
+}
+.arch-nav-btn.primary {
+  background: linear-gradient(135deg, #FFB266, #E45F0A);
+  color: #fff; border-color: transparent;
+  box-shadow: 0 4px 10px -4px rgba(228,95,10,0.5);
+}
+.arch-nav-btn.primary:hover:not(:disabled) {
+  background: linear-gradient(135deg, #FFB266, #C9520A);
+}
+.arch-nav-btn:disabled {
+  opacity: 0.4; cursor: not-allowed;
+}
+
+/* ── Detail panel ────────────────────────────────────── */
+.arch-panel {
+  padding: 20px 22px;
+  height: 100%; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.arch-panel-section h3 {
+  margin: 0 0 8px; font-size: 11px; font-weight: 800;
+  color: var(--ink-500); letter-spacing: 0.6px; text-transform: uppercase;
+}
+.arch-panel-step {
+  display: flex; flex-direction: column; gap: 8px;
+  padding: 14px 16px; border-radius: 14px;
+  background: linear-gradient(135deg, #FFE8D2 0%, #FFC785 100%);
+}
+.arch-panel-step .num {
+  font-size: 10px; font-weight: 800; color: var(--orange-700);
+  letter-spacing: 0.6px; text-transform: uppercase;
+}
+.arch-panel-step .title {
+  font-size: 16px; font-weight: 800; color: var(--ink-900); line-height: 1.25;
+}
+.arch-panel-step .desc {
+  font-size: 12.5px; color: var(--ink-700); line-height: 1.45;
+}
+.arch-code {
+  font-family: var(--mono); font-size: 11.5px; line-height: 1.6;
+  background: #1F1410; color: #FFE0BD;
+  padding: 12px 14px; border-radius: 12px;
+  white-space: pre-wrap; word-break: break-word;
+  border: 1px solid #3A2515;
+  overflow-x: auto;
+}
+.arch-code .tok-key  { color: #FFB266; }
+.arch-code .tok-str  { color: #B8E2D3; }
+.arch-code .tok-num  { color: #FFE3A6; }
+.arch-code .tok-fn   { color: #FFC785; font-weight: 700; }
+.arch-code .tok-com  { color: #7A6353; font-style: italic; }
+.arch-flow {
+  display: flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 11px;
+  color: var(--ink-700);
+}
+.arch-flow .from, .arch-flow .to {
+  padding: 2px 6px; border-radius: 6px;
+  background: var(--peach-50); color: var(--orange-700);
+  font-weight: 600;
+}
+
+/* misc */
+.arch-userbubble {
+  position: absolute;
+  background: #fff;
+  border: 1.5px solid var(--ink-100);
+  border-radius: 16px 16px 16px 4px;
+  padding: 10px 14px;
+  font-size: 13px; color: var(--ink-900); font-weight: 500;
+  box-shadow: var(--shadow-card);
+  max-width: none;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.arch-userbubble::after {
+  content: '👤';
+  position: absolute; left: 50%; top: -16px;
+  transform: translateX(-50%);
+  width: 28px; height: 28px; border-radius: 50%;
+  background: linear-gradient(135deg, #FFE8D2, #FFB266);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  border: 2px solid #fff;
+  box-shadow: 0 4px 8px -2px rgba(120,60,20,0.2);
+}
+
+@keyframes shb-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shb-bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+.fade-in { animation: shb-fade 260ms ease both; }
+
+/* scrollbar */
+.arch-panel::-webkit-scrollbar { width: 8px; }
+.arch-panel::-webkit-scrollbar-thumb { background: var(--ink-100); border-radius: 4px; }
+
+/* small screen note */
+.arch-toosmall {
+  display: none; padding: 40px; text-align: center;
+  font-size: 14px; color: var(--ink-700);
+}
+  </style>
+  <style>
+/* Combined page layout wrappers */
+html, body {
+  overflow: auto !important;
+  min-height: 100%;
+}
+body {
+  margin: 0;
+  background: #1d1410;
+  font-family: 'Be Vietnam Pro', -apple-system, system-ui, sans-serif;
+}
+.combined-section {
+  position: relative;
+}
+.landing-hero {
+  position: relative;
+  min-height: 72vh;
+  display: grid;
+  place-items: center;
+  padding: 64px 24px 48px;
+  background:
+    radial-gradient(55% 55% at 20% 15%, rgba(251,122,31,0.24) 0%, transparent 70%),
+    radial-gradient(50% 45% at 85% 20%, rgba(255,178,102,0.22) 0%, transparent 72%),
+    #1d1410;
+  color: #fff;
+}
+.landing-inner {
+  width: min(1040px, 100%);
+  display: grid;
+  gap: 20px;
+}
+.landing-badge {
+  display: inline-flex;
+  width: fit-content;
+  padding: 7px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.35px;
+  color: #ffd9b8;
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.18);
+}
+.landing-title {
+  margin: 0;
+  font-size: clamp(34px, 6.3vw, 66px);
+  line-height: 1.06;
+  letter-spacing: -0.7px;
+  font-weight: 800;
+  max-width: 14ch;
+}
+.landing-sub {
+  margin: 0;
+  max-width: 64ch;
+  color: rgba(255,255,255,0.86);
+  font-size: clamp(15px, 2vw, 18px);
+  line-height: 1.6;
+}
+.landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.landing-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 18px;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+.landing-btn:hover { transform: translateY(-1px); }
+.landing-btn.primary {
+  color: #fff;
+  background: linear-gradient(135deg, #ffb266, #e45f0a);
+}
+.landing-btn.ghost {
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.26);
+  background: rgba(255,255,255,0.07);
+}
+.landing-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.landing-chip {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.14);
+}
+.landing-chip strong {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.landing-chip span {
+  font-size: 12px;
+  color: rgba(255,255,255,0.84);
+}
+@media (max-width: 760px) {
+  .landing-hero {
+    min-height: auto;
+    padding-top: 52px;
+  }
+  .landing-metrics {
+    grid-template-columns: 1fr;
+  }
+}
+.combined-label {
+  position: sticky;
+  top: 0;
+  z-index: 999;
+  background: rgba(0,0,0,0.75);
+  color: #fff;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  backdrop-filter: blur(4px);
+}
+#root-v2, #root-arch {
+  width: 100vw;
+  height: 100vh;
+}
+#root-v2 .stage {
+  padding-top: 56px;
+  padding-bottom: 56px;
+  box-sizing: border-box;
+}
+  </style>
+</head>
+<body>
+  <section class="landing-hero">
+    <div class="landing-inner">
+      <div class="landing-badge">SHBuddy từ SHBank SAHA</div>
+      <h1 class="landing-title">Trợ lý ngân hàng AI đồng hành trong mọi khoảnh khắc tài chính hằng ngày.</h1>
+      <p class="landing-sub">
+        SHBuddy mang đến trợ lý hội thoại ngân hàng đầy đủ trên di động cùng kiến trúc Agent minh bạch, an toàn và sẵn sàng vận hành thực tế.
+        Thiết kế để phục vụ người dùng hằng ngày, tích hợp quy trình nghiệp vụ ngân hàng và mở rộng theo nhu cầu sản phẩm.
+      </p>
+      <div class="landing-actions">
+        <a class="landing-btn primary" href="#section-v2">Mở SHBuddy v2 →</a>
+        <a class="landing-btn ghost" href="#section-architecture">Xem kiến trúc Agent →</a>
+      </div>
+      <div class="landing-metrics">
+        <div class="landing-chip">
+          <strong>Luồng nghiệp vụ ngân hàng tương tác</strong>
+          <span>Chuyển tiền, lì xì, phân tích chi tiêu, cài đặt và xác nhận an toàn theo từng bước.</span>
+        </div>
+        <div class="landing-chip">
+          <strong>Sơ đồ kiến trúc Agent</strong>
+          <span>Mô tả tuần tự cách dữ liệu đi qua Memory, mô hình, Skills và Core Banking.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="combined-section" id="section-v2">
+    <div class="combined-label">01 — SHBuddy v2</div>
+    <div id="root-v2"></div>
+  </section>
+  <section class="combined-section" id="section-architecture">
+    <div class="combined-label">02 — Kiến trúc SHBuddy</div>
+    <div id="root-arch"></div>
+  </section>
+  <script type="text/babel">
+// Inlined from v2/ios-frame.jsx
+
+// iOS.jsx — Simplified iOS 26 (Liquid Glass) device frame
+// Based on the iOS 26 UI Kit + Figma status bar spec. No assets, no deps.
+// Exports: IOSDevice, IOSStatusBar, IOSNavBar, IOSGlassPill, IOSList, IOSListRow, IOSKeyboard
+
+// ─────────────────────────────────────────────────────────────
+// Status bar
+// ─────────────────────────────────────────────────────────────
+function IOSStatusBar({ dark = false, time = '9:41' }) {
+  const c = dark ? '#fff' : '#000';
+  return (
+    <div style={{
+      display: 'flex', gap: 154, alignItems: 'center', justifyContent: 'center',
+      padding: '21px 24px 19px', boxSizing: 'border-box',
+      position: 'relative', zIndex: 20, width: '100%',
+    }}>
+      <div style={{ flex: 1, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', paddingTop: 1.5 }}>
+        <span style={{
+          fontFamily: '-apple-system, "SF Pro", system-ui', fontWeight: 590,
+          fontSize: 17, lineHeight: '22px', color: c,
+        }}>{time}</span>
+      </div>
+      <div style={{ flex: 1, height: 22, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 7, paddingTop: 1, paddingRight: 1 }}>
+        <svg width="19" height="12" viewBox="0 0 19 12">
+          <rect x="0" y="7.5" width="3.2" height="4.5" rx="0.7" fill={c}/>
+          <rect x="4.8" y="5" width="3.2" height="7" rx="0.7" fill={c}/>
+          <rect x="9.6" y="2.5" width="3.2" height="9.5" rx="0.7" fill={c}/>
+          <rect x="14.4" y="0" width="3.2" height="12" rx="0.7" fill={c}/>
+        </svg>
+        <svg width="17" height="12" viewBox="0 0 17 12">
+          <path d="M8.5 3.2C10.8 3.2 12.9 4.1 14.4 5.6L15.5 4.5C13.7 2.7 11.2 1.5 8.5 1.5C5.8 1.5 3.3 2.7 1.5 4.5L2.6 5.6C4.1 4.1 6.2 3.2 8.5 3.2Z" fill={c}/>
+          <path d="M8.5 6.8C9.9 6.8 11.1 7.3 12 8.2L13.1 7.1C11.8 5.9 10.2 5.1 8.5 5.1C6.8 5.1 5.2 5.9 3.9 7.1L5 8.2C5.9 7.3 7.1 6.8 8.5 6.8Z" fill={c}/>
+          <circle cx="8.5" cy="10.5" r="1.5" fill={c}/>
+        </svg>
+        <svg width="27" height="13" viewBox="0 0 27 13">
+          <rect x="0.5" y="0.5" width="23" height="12" rx="3.5" stroke={c} strokeOpacity="0.35" fill="none"/>
+          <rect x="2" y="2" width="20" height="9" rx="2" fill={c}/>
+          <path d="M25 4.5V8.5C25.8 8.2 26.5 7.2 26.5 6.5C26.5 5.8 25.8 4.8 25 4.5Z" fill={c} fillOpacity="0.4"/>
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Liquid glass pill — blur + tint + shine
+// ─────────────────────────────────────────────────────────────
+function IOSGlassPill({ children, dark = false, style = {} }) {
+  return (
+    <div style={{
+      height: 44, minWidth: 44, borderRadius: 9999,
+      position: 'relative', overflow: 'hidden',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      boxShadow: dark
+        ? '0 2px 6px rgba(0,0,0,0.35), 0 6px 16px rgba(0,0,0,0.2)'
+        : '0 1px 3px rgba(0,0,0,0.07), 0 3px 10px rgba(0,0,0,0.06)',
+      ...style,
+    }}>
+      {/* blur + tint */}
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 9999,
+        backdropFilter: 'blur(12px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(12px) saturate(180%)',
+        background: dark ? 'rgba(120,120,128,0.28)' : 'rgba(255,255,255,0.5)',
+      }} />
+      {/* shine */}
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 9999,
+        boxShadow: dark
+          ? 'inset 1.5px 1.5px 1px rgba(255,255,255,0.15), inset -1px -1px 1px rgba(255,255,255,0.08)'
+          : 'inset 1.5px 1.5px 1px rgba(255,255,255,0.7), inset -1px -1px 1px rgba(255,255,255,0.4)',
+        border: dark ? '0.5px solid rgba(255,255,255,0.15)' : '0.5px solid rgba(0,0,0,0.06)',
+      }} />
+      <div style={{ position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', padding: '0 4px' }}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Navigation bar — glass pills + large title
+// ─────────────────────────────────────────────────────────────
+function IOSNavBar({ title = 'Title', dark = false, trailingIcon = true }) {
+  const muted = dark ? 'rgba(255,255,255,0.6)' : '#404040';
+  const text = dark ? '#fff' : '#000';
+  const pillIcon = (content) => (
+    <IOSGlassPill dark={dark}>
+      <div style={{ width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        {content}
+      </div>
+    </IOSGlassPill>
+  );
+  return (
+    <div style={{
+      display: 'flex', flexDirection: 'column', gap: 10,
+      paddingTop: 62, paddingBottom: 10, position: 'relative', zIndex: 5,
+    }}>
+      <div style={{
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        padding: '0 16px',
+      }}>
+        {/* back chevron */}
+        {pillIcon(
+          <svg width="12" height="20" viewBox="0 0 12 20" fill="none" style={{ marginLeft: -1 }}>
+            <path d="M10 2L2 10l8 8" stroke={muted} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        )}
+        {/* trailing ellipsis */}
+        {trailingIcon && pillIcon(
+          <svg width="22" height="6" viewBox="0 0 22 6">
+            <circle cx="3" cy="3" r="2.5" fill={muted}/>
+            <circle cx="11" cy="3" r="2.5" fill={muted}/>
+            <circle cx="19" cy="3" r="2.5" fill={muted}/>
+          </svg>
+        )}
+      </div>
+      {/* large title */}
+      <div style={{
+        padding: '0 16px',
+        fontFamily: '-apple-system, system-ui',
+        fontSize: 34, fontWeight: 700, lineHeight: '41px',
+        color: text, letterSpacing: 0.4,
+      }}>{title}</div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Grouped list (inset card, r:26) + row (52px)
+// ─────────────────────────────────────────────────────────────
+function IOSListRow({ title, detail, icon, chevron = true, isLast = false, dark = false }) {
+  const text = dark ? '#fff' : '#000';
+  const sec = dark ? 'rgba(235,235,245,0.6)' : 'rgba(60,60,67,0.6)';
+  const ter = dark ? 'rgba(235,235,245,0.3)' : 'rgba(60,60,67,0.3)';
+  const sep = dark ? 'rgba(84,84,88,0.65)' : 'rgba(60,60,67,0.12)';
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', minHeight: 52,
+      padding: '0 16px', position: 'relative',
+      fontFamily: '-apple-system, system-ui', fontSize: 17,
+      letterSpacing: -0.43,
+    }}>
+      {icon && (
+        <div style={{
+          width: 30, height: 30, borderRadius: 7, background: icon,
+          marginRight: 12, flexShrink: 0,
+        }} />
+      )}
+      <div style={{ flex: 1, color: text }}>{title}</div>
+      {detail && <span style={{ color: sec, marginRight: 6 }}>{detail}</span>}
+      {chevron && (
+        <svg width="8" height="14" viewBox="0 0 8 14" style={{ flexShrink: 0 }}>
+          <path d="M1 1l6 6-6 6" stroke={ter} strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      )}
+      {!isLast && (
+        <div style={{
+          position: 'absolute', bottom: 0, right: 0,
+          left: icon ? 58 : 16, height: 0.5, background: sep,
+        }} />
+      )}
+    </div>
+  );
+}
+
+function IOSList({ header, children, dark = false }) {
+  const hc = dark ? 'rgba(235,235,245,0.6)' : 'rgba(60,60,67,0.6)';
+  const bg = dark ? '#1C1C1E' : '#fff';
+  return (
+    <div>
+      {header && (
+        <div style={{
+          fontFamily: '-apple-system, system-ui', fontSize: 13,
+          color: hc, textTransform: 'uppercase',
+          padding: '8px 36px 6px', letterSpacing: -0.08,
+        }}>{header}</div>
+      )}
+      <div style={{
+        background: bg, borderRadius: 26,
+        margin: '0 16px', overflow: 'hidden',
+      }}>{children}</div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Device frame
+// ─────────────────────────────────────────────────────────────
+function IOSDevice({
+  children, width = 402, height = 874, dark = false,
+  title, keyboard = false,
+}) {
+  return (
+    <div style={{
+      width, height, borderRadius: 48, overflow: 'hidden',
+      position: 'relative', background: dark ? '#000' : '#F2F2F7',
+      boxShadow: '0 40px 80px rgba(0,0,0,0.18), 0 0 0 1px rgba(0,0,0,0.12)',
+      fontFamily: '-apple-system, system-ui, sans-serif',
+      WebkitFontSmoothing: 'antialiased',
+    }}>
+      {/* dynamic island */}
+      <div style={{
+        position: 'absolute', top: 11, left: '50%', transform: 'translateX(-50%)',
+        width: 126, height: 37, borderRadius: 24, background: '#000', zIndex: 50,
+      }} />
+      {/* status bar (absolute) */}
+      <div style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
+        <IOSStatusBar dark={dark} />
+      </div>
+      {/* nav + content */}
+      <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+        {title !== undefined && <IOSNavBar title={title} dark={dark} />}
+        <div style={{ flex: 1, overflow: 'auto' }}>{children}</div>
+        {keyboard && <IOSKeyboard dark={dark} />}
+      </div>
+      {/* home indicator — always on top */}
+      <div style={{
+        position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 60,
+        height: 34, display: 'flex', justifyContent: 'center', alignItems: 'flex-end',
+        paddingBottom: 8, pointerEvents: 'none',
+      }}>
+        <div style={{
+          width: 139, height: 5, borderRadius: 100,
+          background: dark ? 'rgba(255,255,255,0.7)' : 'rgba(0,0,0,0.25)',
+        }} />
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// Keyboard — iOS 26 liquid glass
+// ─────────────────────────────────────────────────────────────
+function IOSKeyboard({ dark = false }) {
+  const glyph = dark ? 'rgba(255,255,255,0.7)' : '#595959';
+  const sugg = dark ? 'rgba(255,255,255,0.6)' : '#333';
+  const keyBg = dark ? 'rgba(255,255,255,0.22)' : 'rgba(255,255,255,0.85)';
+
+  // special-key icons
+  const icons = {
+    shift: <svg width="19" height="17" viewBox="0 0 19 17"><path d="M9.5 1L1 9.5h4.5V16h8V9.5H18L9.5 1z" fill={glyph}/></svg>,
+    del: <svg width="23" height="17" viewBox="0 0 23 17"><path d="M7 1h13a2 2 0 012 2v11a2 2 0 01-2 2H7l-6-7.5L7 1z" fill="none" stroke={glyph} strokeWidth="1.6" strokeLinejoin="round"/><path d="M10 5l7 7M17 5l-7 7" stroke={glyph} strokeWidth="1.6" strokeLinecap="round"/></svg>,
+    ret: <svg width="20" height="14" viewBox="0 0 20 14"><path d="M18 1v6H4m0 0l4-4M4 7l4 4" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>,
+  };
+
+  const key = (content, { w, flex, ret, fs = 25, k } = {}) => (
+    <div key={k} style={{
+      height: 42, borderRadius: 8.5,
+      flex: flex ? 1 : undefined, width: w, minWidth: 0,
+      background: ret ? '#08f' : keyBg,
+      boxShadow: '0 1px 0 rgba(0,0,0,0.075)',
+      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      fontFamily: '-apple-system, "SF Compact", system-ui',
+      fontSize: fs, fontWeight: 458, color: ret ? '#fff' : glyph,
+    }}>{content}</div>
+  );
+
+  const row = (keys, pad = 0) => (
+    <div style={{ display: 'flex', gap: 6.5, justifyContent: 'center', padding: `0 ${pad}px` }}>
+      {keys.map(l => key(l, { flex: true, k: l }))}
+    </div>
+  );
+
+  return (
+    <div style={{
+      position: 'relative', zIndex: 15, borderRadius: 27, overflow: 'hidden',
+      padding: '11px 0 2px',
+      display: 'flex', flexDirection: 'column', alignItems: 'center',
+      boxShadow: dark
+        ? '0 -2px 20px rgba(0,0,0,0.09)'
+        : '0 -1px 6px rgba(0,0,0,0.018), 0 -3px 20px rgba(0,0,0,0.012)',
+    }}>
+      {/* liquid glass bg — same recipe as nav pills */}
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 27,
+        backdropFilter: 'blur(12px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(12px) saturate(180%)',
+        background: dark ? 'rgba(120,120,128,0.14)' : 'rgba(255,255,255,0.25)',
+      }} />
+      <div style={{
+        position: 'absolute', inset: 0, borderRadius: 27,
+        boxShadow: dark
+          ? 'inset 1.5px 1.5px 1px rgba(255,255,255,0.15)'
+          : 'inset 1.5px 1.5px 1px rgba(255,255,255,0.7), inset -1px -1px 1px rgba(255,255,255,0.4)',
+        border: dark ? '0.5px solid rgba(255,255,255,0.15)' : '0.5px solid rgba(0,0,0,0.06)',
+        pointerEvents: 'none',
+      }} />
+
+      {/* autocorrect bar */}
+      <div style={{
+        display: 'flex', gap: 20, alignItems: 'center',
+        padding: '8px 22px 13px', width: '100%', boxSizing: 'border-box',
+        position: 'relative',
+      }}>
+        {['"The"', 'the', 'to'].map((w, i) => (
+          <React.Fragment key={i}>
+            {i > 0 && <div style={{ width: 1, height: 25, background: '#ccc', opacity: 0.3 }} />}
+            <div style={{
+              flex: 1, textAlign: 'center',
+              fontFamily: '-apple-system, system-ui', fontSize: 17,
+              color: sugg, letterSpacing: -0.43, lineHeight: '22px',
+            }}>{w}</div>
+          </React.Fragment>
+        ))}
+      </div>
+
+      {/* key layout */}
+      <div style={{
+        display: 'flex', flexDirection: 'column', gap: 13,
+        padding: '0 6.5px', width: '100%', boxSizing: 'border-box',
+        position: 'relative',
+      }}>
+        {row(['q','w','e','r','t','y','u','i','o','p'])}
+        {row(['a','s','d','f','g','h','j','k','l'], 20)}
+        <div style={{ display: 'flex', gap: 14.25, alignItems: 'center' }}>
+          {key(icons.shift, { w: 45, k: 'shift' })}
+          <div style={{ display: 'flex', gap: 6.5, flex: 1 }}>
+            {['z','x','c','v','b','n','m'].map(l => key(l, { flex: true, k: l }))}
+          </div>
+          {key(icons.del, { w: 45, k: 'del' })}
+        </div>
+        <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+          {key('ABC', { w: 92.25, fs: 18, k: 'abc' })}
+          {key('', { flex: true, k: 'space' })}
+          {key(icons.ret, { w: 92.25, ret: true, k: 'ret' })}
+        </div>
+      </div>
+
+      {/* bottom spacer (emoji+mic area, icons omitted) */}
+      <div style={{ height: 56, width: '100%', position: 'relative' }} />
+    </div>
+  );
+}
+
+Object.assign(window, {
+  IOSDevice, IOSStatusBar, IOSNavBar, IOSGlassPill, IOSList, IOSListRow, IOSKeyboard,
+});
+
+  
+  </script>
+  <script type="text/babel">
+// Inlined from v2/mascot.jsx
+// mascot.jsx — Three original SHBuddy mascot variations.
+// All draw with simple SVG primitives; no external assets.
+
+function MascotSquircle({ size = 44 }) {
+  // Friendly squircle blob with eyes + smile, warm gradient
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-label="SHBuddy">
+      <defs>
+        <linearGradient id="m1-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFB871" />
+          <stop offset="55%" stopColor="#FB7A1F" />
+          <stop offset="100%" stopColor="#D9530A" />
+        </linearGradient>
+        <radialGradient id="m1-shine" cx="0.3" cy="0.2" r="0.6">
+          <stop offset="0%" stopColor="rgba(255,255,255,0.55)" />
+          <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+        </radialGradient>
+      </defs>
+      {/* squircle */}
+      <path
+        d="M32 4 C 14 4, 4 14, 4 32 S 14 60, 32 60 S 60 50, 60 32 S 50 4, 32 4 Z"
+        fill="url(#m1-bg)"
+      />
+      <path
+        d="M32 4 C 14 4, 4 14, 4 32 S 14 60, 32 60 S 60 50, 60 32 S 50 4, 32 4 Z"
+        fill="url(#m1-shine)"
+      />
+      {/* eyes */}
+      <circle cx="24" cy="29" r="3.2" fill="#2A1A0E" />
+      <circle cx="40" cy="29" r="3.2" fill="#2A1A0E" />
+      <circle cx="25.2" cy="27.8" r="1" fill="#fff" />
+      <circle cx="41.2" cy="27.8" r="1" fill="#fff" />
+      {/* cheeks */}
+      <circle cx="20" cy="38" r="2.6" fill="#FF6B6B" opacity="0.35" />
+      <circle cx="44" cy="38" r="2.6" fill="#FF6B6B" opacity="0.35" />
+      {/* smile */}
+      <path d="M26 39 Q 32 45 38 39" stroke="#2A1A0E" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+      {/* sparkle */}
+      <g opacity="0.9">
+        <path d="M52 14 l1.5 3 3 1.5 -3 1.5 -1.5 3 -1.5 -3 -3 -1.5 3 -1.5 z" fill="#FFF6EE" />
+      </g>
+    </svg>
+  );
+}
+
+function MascotMonogram({ size = 44 }) {
+  // Stylized "B" monogram in a coin/badge — refined, premium feel
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-label="SHBuddy">
+      <defs>
+        <linearGradient id="m2-bg" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFC785" />
+          <stop offset="100%" stopColor="#E45F0A" />
+        </linearGradient>
+      </defs>
+      <circle cx="32" cy="32" r="28" fill="url(#m2-bg)" />
+      <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.4)" strokeWidth="1.5" />
+      {/* B shape made of two stacked rounded "D"s */}
+      <path
+        d="M22 18 L 34 18 Q 44 18 44 25 Q 44 30 38 31.5 Q 46 33 46 39 Q 46 47 34 47 L 22 47 Z"
+        fill="#fff"
+      />
+      <rect x="26" y="22" width="9" height="6" rx="2.5" fill="url(#m2-bg)" />
+      <rect x="26" y="34" width="11" height="9" rx="3" fill="url(#m2-bg)" />
+      {/* sparkle */}
+      <path d="M51 13 l1.2 2.6 2.6 1.2 -2.6 1.2 -1.2 2.6 -1.2 -2.6 -2.6 -1.2 2.6 -1.2 z" fill="#FFF6EE" />
+    </svg>
+  );
+}
+
+function MascotSparkle({ size = 44 }) {
+  // 4-point AI sparkle inside a soft glowing orb — abstract, AI-forward
+  return (
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-label="SHBuddy">
+      <defs>
+        <radialGradient id="m3-orb" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0%" stopColor="#FFE0BD" />
+          <stop offset="55%" stopColor="#FB7A1F" />
+          <stop offset="100%" stopColor="#B84802" />
+        </radialGradient>
+      </defs>
+      <circle cx="32" cy="32" r="28" fill="url(#m3-orb)" />
+      <circle cx="32" cy="32" r="28" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="1" />
+      {/* big sparkle */}
+      <path
+        d="M32 14 C 33.5 24, 40 30.5, 50 32 C 40 33.5, 33.5 40, 32 50 C 30.5 40, 24 33.5, 14 32 C 24 30.5, 30.5 24, 32 14 Z"
+        fill="#FFF6EE"
+      />
+      {/* tiny sparkle */}
+      <path
+        d="M46 18 C 46.6 21.2, 48.8 23.4, 52 24 C 48.8 24.6, 46.6 26.8, 46 30 C 45.4 26.8, 43.2 24.6, 40 24 C 43.2 23.4, 45.4 21.2, 46 18 Z"
+        fill="#FFF6EE"
+        opacity="0.85"
+      />
+    </svg>
+  );
+}
+
+function Mascot({ variant = 'squircle', size = 44 }) {
+  if (variant === 'monogram') return <MascotMonogram size={size} />;
+  if (variant === 'sparkle')  return <MascotSparkle size={size} />;
+  return <MascotSquircle size={size} />;
+}
+
+Object.assign(window, { Mascot, MascotSquircle, MascotMonogram, MascotSparkle });
+
+  
+  </script>
+  <script type="text/babel">
+// Inlined from v2/conversations.jsx
+// conversations.jsx — Scripted SHBuddy conversations (Vietnamese)
+// Each conversation is a sequence of "beats" the chat screen plays back.
+// Beat kinds:
+//   'user'        — user bubble (text)
+//   'ai-text'     — AI bubble (text)
+//   'ai-card'     — AI rich card (variant-specific payload)
+//   'choice'      — bottom action buttons; waits for user input
+//   'end'         — conversation ended; show suggested follow-ups
+
+const SUGGESTED_PROMPTS = [
+  { id: 'transfer', icon: '💸', label: 'Chuyển 2 triệu cho Mai',          tag: 'Chuyển tiền' },
+  { id: 'lixi',     icon: '🧧', label: 'Gửi lì xì 500k cho mẹ',           tag: 'Lì xì' },
+  { id: 'big-transfer', icon: '🛡️', label: 'Chuyển 25 triệu mua xe máy', tag: 'Giao dịch lớn' },
+  { id: 'balance',  icon: '💳', label: 'Xem số dư các tài khoản',         tag: 'Tài khoản' },
+  { id: 'spending', icon: '📊', label: 'Phân tích chi tiêu tháng này',    tag: 'Chi tiêu' },
+  { id: 'loan',     icon: '🏷️', label: 'Tôi có thể vay được bao nhiêu?', tag: 'Vay vốn' },
+  { id: 'atm',      icon: '📍', label: 'Tìm ATM gần tôi nhất',            tag: 'Tiện ích' },
+];
+
+const WELCOME_MENU_PROMPTS = SUGGESTED_PROMPTS;
+
+const QUICK_FOLLOWUPS = {
+  transfer: ['Chuyển lại cho Mai 500k', 'Xem lịch sử chuyển tiền', 'Tạo lịch chuyển hàng tháng'],
+  lixi:     ['Gửi lì xì cho ba', 'Đổi mẫu phong bao khác', 'Đặt lịch lì xì Tết'],
+  'big-transfer': ['Xem hạn mức giao dịch', 'Cài đặt giới hạn an toàn', 'Đặt lịch chuyển'],
+  balance:  ['Xem chi tiết TK thanh toán', 'Phân tích chi tiêu', 'Đặt mục tiêu tiết kiệm'],
+  spending: ['Giảm chi tiêu ăn uống', 'Xem chi tiêu tháng trước', 'Đặt hạn mức tháng sau'],
+  loan:     ['Mô phỏng khoản vay 50tr', 'Tư vấn lãi suất tốt nhất', 'Đặt lịch gặp chuyên viên'],
+  atm:      ['Chỉ đường tới ATM Bà Triệu', 'Tìm phòng giao dịch', 'Đặt lịch hẹn'],
+};
+
+const CONVERSATIONS = {
+  transfer: [
+    { kind: 'user',    text: 'Chuyển 2 triệu cho Mai' },
+    { kind: 'ai-text', text: 'Mình thấy bạn có 2 liên hệ tên Mai. Bạn muốn chuyển cho ai? 👀' },
+    {
+      kind: 'ai-card', card: 'recipient-picker',
+      options: [
+        { name: 'Nguyễn Thị Mai',  acct: '•••• 8821', bank: 'SHB',       last: 'Lần cuối: 03/05' },
+        { name: 'Trần Hoàng Mai',  acct: '•••• 3340', bank: 'Vietcombank', last: 'Lần cuối: 14/04' },
+      ],
+    },
+    { kind: 'user',    text: 'Nguyễn Thị Mai' },
+    { kind: 'ai-text', text: 'Tuyệt vời! Mình đã chuẩn bị giao dịch. Bạn kiểm tra lại nhé ✨' },
+    {
+      kind: 'ai-card', card: 'transfer-confirm',
+      payload: {
+        from: { label: 'TK Thanh toán', acct: '0469 999 688', balance: '12.450.000 ₫' },
+        to:   { name: 'Nguyễn Thị Mai', acct: 'SHB • 8821' },
+        amount: 2000000,
+        fee: 0,
+        note: 'SHBuddy chuyển hộ',
+      },
+    },
+    { kind: 'choice', actions: ['confirm', 'edit', 'cancel'] },
+  ],
+
+  'transfer-success': [
+    { kind: 'ai-text', text: 'Đã chuyển thành công! 🎉' },
+    {
+      kind: 'ai-card', card: 'receipt',
+      payload: {
+        amount: '2.000.000 ₫',
+        to: 'Nguyễn Thị Mai',
+        time: 'Hôm nay, 09:42',
+        ref: 'FT26052300042',
+      },
+    },
+    { kind: 'ai-text', text: 'Bạn muốn mình giúp gì tiếp theo không?' },
+    { kind: 'end',     followups: QUICK_FOLLOWUPS.transfer },
+  ],
+
+  // ─── Lì xì (digital red envelope) ────────────────────────────
+  lixi: [
+    { kind: 'user',    text: 'Gửi lì xì 500k cho mẹ' },
+    { kind: 'ai-text', text: 'Tuyệt! Mình đã chuẩn bị phong bao lì xì cho mẹ 🧧 Bạn muốn gửi lời chúc gì kèm theo?' },
+    {
+      kind: 'ai-card', card: 'lixi-compose',
+      payload: {
+        to:     'Mẹ — Nguyễn Thị Lan',
+        amount: 500000,
+        amountLabel: '500.000 ₫',
+        greeting: 'Chúc Mẹ mạnh khỏe, sống lâu trăm tuổi',
+        envelope: 'classic',
+      },
+    },
+    { kind: 'choice', actions: ['lixi-send', 'lixi-edit', 'cancel'] },
+  ],
+  'lixi-success': [
+    { kind: 'ai-text', text: 'Đã gửi lì xì cho mẹ rồi nhé 🥰 Mẹ sẽ nhận được phong bao có thể mở để xem số tiền:' },
+    {
+      kind: 'ai-card', card: 'lixi-preview',
+      payload: {
+        amount: '500.000 ₫',
+        greeting: 'Chúc Mẹ mạnh khỏe, sống lâu trăm tuổi',
+      },
+    },
+    { kind: 'ai-text', text: 'Bạn thử mở thử xem nhé! 👇' },
+    { kind: 'end',     followups: QUICK_FOLLOWUPS.lixi },
+  ],
+
+  // ─── Big transfer (Face ID + 5s hold) ────────────────────────
+  'big-transfer': [
+    { kind: 'user',    text: 'Chuyển 25 triệu cho anh Hùng để mua xe máy' },
+    { kind: 'ai-text', text: 'Đây là một giao dịch lớn, mình sẽ giúp bạn cẩn thận hơn nhé 🛡️ Kiểm tra lại chi tiết:' },
+    {
+      kind: 'ai-card', card: 'transfer-confirm-big',
+      payload: {
+        from: { label: 'TK Tiết kiệm linh hoạt', acct: '0469 100 224', balance: '28.000.000 ₫' },
+        to:   { name: 'Đỗ Quang Hùng', acct: 'Techcombank • 4421' },
+        amount: 25000000,
+        amountLabel: '25.000.000 ₫',
+        note: 'Mua xe máy SH 2024',
+      },
+    },
+    { kind: 'ai-text', text: 'Vì số tiền trên 10 triệu, mình cần xác thực bằng Face ID trước khi gửi 🔐' },
+    { kind: 'choice', actions: ['confirm-big', 'edit', 'cancel'] },
+  ],
+  'big-transfer-success': [
+    { kind: 'ai-text', text: 'Xác thực thành công và đã chuyển 25.000.000 ₫ cho anh Hùng! ✅' },
+    {
+      kind: 'ai-card', card: 'receipt',
+      payload: {
+        amount: '25.000.000 ₫',
+        to: 'Đỗ Quang Hùng',
+        time: 'Hôm nay, 10:15',
+        ref: 'FT26052300118',
+      },
+    },
+    { kind: 'ai-text', text: 'Mình đã lưu giao dịch này vào nhật ký. Bạn có thể xem lại hoặc hủy trong 1 phút tới.' },
+    { kind: 'end',     followups: QUICK_FOLLOWUPS['big-transfer'] },
+  ],
+
+  balance: [
+    { kind: 'user',    text: 'Xem số dư các tài khoản' },
+    { kind: 'ai-text', text: 'Đây là tổng quan tài khoản của bạn nhé 👇' },
+    {
+      kind: 'ai-card', card: 'balance-list',
+      payload: {
+        total: '47.820.000 ₫',
+        accounts: [
+          { label: 'TK Thanh toán',   acct: '0469 999 688', balance: '12.450.000 ₫', delta: '+1.2%' },
+          { label: 'Tiết kiệm linh hoạt', acct: '0469 100 224', balance: '28.000.000 ₫', delta: '+0.4%' },
+          { label: 'Tích lũy mục tiêu', acct: 'Du lịch Đà Lạt',   balance:  '7.370.000 ₫', delta: '+8.9%' },
+        ],
+      },
+    },
+    { kind: 'ai-text', text: 'Tài khoản tích lũy của bạn đang đạt 74% mục tiêu — sắp đi du lịch được rồi đó! 🌲' },
+    { kind: 'end',     followups: QUICK_FOLLOWUPS.balance },
+  ],
+
+  spending: [
+    { kind: 'user',    text: 'Phân tích chi tiêu tháng này' },
+    { kind: 'ai-text', text: 'Tháng 5 bạn đã chi 8.420.000 ₫ — ít hơn 12% so với tháng 4. Đây là phân bổ chi tiêu:' },
+    {
+      kind: 'ai-card', card: 'spending-chart',
+      payload: {
+        total: '8.420.000 ₫',
+        prev:  'Tháng 4: 9.560.000 ₫',
+        slices: [
+          { label: 'Ăn uống',     value: 32, amount: '2.7tr', color: '#FB7A1F' },
+          { label: 'Mua sắm',     value: 22, amount: '1.85tr', color: '#FFB266' },
+          { label: 'Di chuyển',   value: 16, amount: '1.35tr', color: '#E45F0A' },
+          { label: 'Hóa đơn',     value: 18, amount: '1.52tr', color: '#FFD4AC' },
+          { label: 'Khác',        value: 12, amount: '1.0tr',  color: '#B4A296' },
+        ],
+      },
+    },
+    { kind: 'ai-text', text: 'Mình nhận thấy bạn chi ăn ngoài tăng so với tháng trước. Có muốn mình đặt hạn mức 2.5tr cho tháng 6 không? 😊' },
+    { kind: 'end',     followups: QUICK_FOLLOWUPS.spending },
+  ],
+
+  loan: [
+    { kind: 'user',    text: 'Tôi có thể vay được bao nhiêu?' },
+    { kind: 'ai-text', text: 'Dựa trên lịch sử giao dịch và thu nhập, mình ước tính hạn mức cho bạn như sau:' },
+    {
+      kind: 'ai-card', card: 'loan-eligibility',
+      payload: {
+        max: '320.000.000 ₫',
+        rate: '8.5% / năm',
+        term: 'Tối đa 36 tháng',
+        examples: [
+          { amount: '50tr', term: '12 tháng', monthly: '4.35tr' },
+          { amount: '100tr', term: '24 tháng', monthly: '4.55tr' },
+          { amount: '200tr', term: '36 tháng', monthly: '6.30tr' },
+        ],
+      },
+    },
+    { kind: 'ai-text', text: 'Bạn muốn mô phỏng cụ thể một khoản vay không?' },
+    { kind: 'end',     followups: QUICK_FOLLOWUPS.loan },
+  ],
+
+  atm: [
+    { kind: 'user',    text: 'Tìm ATM gần tôi nhất' },
+    { kind: 'ai-text', text: 'Mình tìm thấy 3 điểm trong bán kính 800m từ bạn 📍' },
+    {
+      kind: 'ai-card', card: 'atm-list',
+      payload: {
+        items: [
+          { name: 'ATM SHB Bà Triệu',     dist: '120m',  status: 'Hoạt động',  open: '24/7',    type: 'ATM' },
+          { name: 'PGD SHB Hai Bà Trưng', dist: '450m',  status: 'Đang mở',     open: '8:00 - 17:00', type: 'Chi nhánh' },
+          { name: 'ATM SHB Lý Thường Kiệt', dist: '780m', status: 'Hoạt động', open: '24/7',    type: 'ATM' },
+        ],
+      },
+    },
+    { kind: 'end',     followups: QUICK_FOLLOWUPS.atm },
+  ],
+};
+
+Object.assign(window, { CONVERSATIONS, SUGGESTED_PROMPTS, QUICK_FOLLOWUPS });
+
+  
+  </script>
+  <script type="text/babel">
+// Inlined from v2/chat-cards.jsx
+// chat-cards.jsx — Rich response cards rendered inside chat bubbles
+
+function VNDong({ children }) {
+  return <span style={{ fontWeight: 700 }}>{children}</span>;
+}
+
+function RecipientPickerCard({ options, onPick }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {options.map((o, i) => (
+        <button
+          key={i}
+          onClick={() => onPick && onPick(o)}
+          style={{
+            display: 'flex', alignItems: 'center', gap: 12,
+            padding: '12px 14px', borderRadius: 14,
+            background: '#fff', border: '1px solid var(--ink-100)',
+            cursor: 'pointer', textAlign: 'left', width: '100%',
+            fontFamily: 'inherit',
+          }}
+        >
+          <div style={{
+            width: 38, height: 38, borderRadius: '50%',
+            background: 'linear-gradient(135deg,#FFD4AC,#FB7A1F)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            color: '#fff', fontWeight: 700, fontSize: 14, flexShrink: 0,
+          }}>{o.name.split(' ').slice(-1)[0][0]}</div>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink-900)' }}>{o.name}</div>
+            <div style={{ fontSize: 12, color: 'var(--ink-500)' }}>{o.bank} • {o.acct}</div>
+            <div style={{ fontSize: 11, color: 'var(--ink-300)', marginTop: 2 }}>{o.last}</div>
+          </div>
+          <div style={{ color: 'var(--orange-500)', fontSize: 18 }}>›</div>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function TransferConfirmCard({ payload, big }) {
+  const amount = payload.amountLabel || '2.000.000 ₫';
+  return (
+    <div style={{
+      borderRadius: 16, background: '#fff', overflow: 'hidden',
+      border: big ? '1.5px solid #FFB266' : '1px solid var(--ink-100)',
+    }}>
+      {/* Amount header */}
+      <div style={{
+        padding: '18px 18px 14px',
+        background: big
+          ? 'linear-gradient(135deg, #FFE0BD 0%, #FFB266 100%)'
+          : 'linear-gradient(135deg,#FFE8D2 0%, #FFD4AC 100%)',
+        position: 'relative',
+      }}>
+        {big && (
+          <div style={{
+            position: 'absolute', top: 12, right: 12,
+            display: 'inline-flex', alignItems: 'center', gap: 4,
+            padding: '4px 8px', borderRadius: 999,
+            background: 'rgba(184,72,2,0.12)', color: 'var(--orange-700)',
+            fontSize: 10.5, fontWeight: 700, letterSpacing: 0.3,
+          }}>🛡️ GIAO DỊCH LỚN</div>
+        )}
+        <div style={{ fontSize: 11, color: 'var(--ink-500)', fontWeight: 500, letterSpacing: 0.4, textTransform: 'uppercase' }}>Số tiền chuyển</div>
+        <div style={{ fontSize: 28, fontWeight: 800, color: 'var(--ink-900)', marginTop: 2 }}>{amount}</div>
+        <div style={{ fontSize: 12, color: 'var(--ink-500)', marginTop: 2 }}>Phí: Miễn phí</div>
+      </div>
+      {/* Details */}
+      <div style={{ padding: '14px 16px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <Row label="Từ tài khoản" value={payload.from.label} sub={payload.from.acct} />
+        <Row label="Đến" value={payload.to.name} sub={payload.to.acct} />
+        <Row label="Nội dung" value={payload.note} />
+      </div>
+    </div>
+  );
+}
+
+function Row({ label, value, sub }) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+      <div style={{ fontSize: 12, color: 'var(--ink-500)' }}>{label}</div>
+      <div style={{ textAlign: 'right', minWidth: 0 }}>
+        <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink-900)' }}>{value}</div>
+        {sub && <div style={{ fontSize: 11, color: 'var(--ink-500)' }}>{sub}</div>}
+      </div>
+    </div>
+  );
+}
+
+function ReceiptCard({ payload }) {
+  return (
+    <div style={{ borderRadius: 16, background: '#fff', border: '1px solid var(--ink-100)', overflow: 'hidden' }}>
+      <div style={{
+        padding: '20px 16px',
+        background: 'linear-gradient(135deg, #ECFDF5, #D1FAE5)',
+        display: 'flex', alignItems: 'center', gap: 12,
+      }}>
+        <div style={{
+          width: 42, height: 42, borderRadius: '50%',
+          background: 'var(--success)', color: '#fff',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          fontSize: 22, fontWeight: 700,
+        }}>✓</div>
+        <div>
+          <div style={{ fontSize: 13, color: 'var(--ink-500)' }}>Chuyển thành công</div>
+          <div style={{ fontSize: 20, fontWeight: 800, color: 'var(--ink-900)' }}>{payload.amount}</div>
+        </div>
+      </div>
+      <div style={{ padding: '12px 16px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <Row label="Người nhận" value={payload.to} />
+        <Row label="Thời gian"  value={payload.time} />
+        <Row label="Mã giao dịch" value={payload.ref} />
+      </div>
+      <div style={{ display: 'flex', borderTop: '1px solid var(--ink-100)' }}>
+        <button style={miniBtn}>Tải biên lai</button>
+        <div style={{ width: 1, background: 'var(--ink-100)' }} />
+        <button style={miniBtn}>Chia sẻ</button>
+      </div>
+    </div>
+  );
+}
+
+const miniBtn = {
+  flex: 1, padding: '12px 0', background: 'transparent', border: 'none',
+  fontFamily: 'inherit', fontWeight: 600, fontSize: 13, color: 'var(--orange-600)',
+  cursor: 'pointer',
+};
+
+function BalanceListCard({ payload }) {
+  return (
+    <div style={{ borderRadius: 16, background: '#fff', border: '1px solid var(--ink-100)', overflow: 'hidden' }}>
+      <div style={{
+        padding: '16px 16px 14px',
+        background: 'linear-gradient(135deg, #FFE8D2, #FFC785)',
+      }}>
+        <div style={{ fontSize: 11, color: 'var(--ink-700)', fontWeight: 500, letterSpacing: 0.4, textTransform: 'uppercase' }}>Tổng tài sản</div>
+        <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--ink-900)' }}>{payload.total}</div>
+      </div>
+      <div style={{ padding: 6 }}>
+        {payload.accounts.map((a, i) => (
+          <div key={i} style={{
+            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+            padding: '10px 10px', borderRadius: 10,
+          }}>
+            <div style={{ minWidth: 0 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-900)' }}>{a.label}</div>
+              <div style={{ fontSize: 11, color: 'var(--ink-500)' }}>{a.acct}</div>
+            </div>
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-900)' }}>{a.balance}</div>
+              <div style={{ fontSize: 11, color: 'var(--success)', fontWeight: 600 }}>{a.delta}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SpendingChartCard({ payload }) {
+  // Build a donut chart from slices
+  const R = 36, C = 2 * Math.PI * R;
+  let offset = 0;
+  return (
+    <div style={{ borderRadius: 16, background: '#fff', border: '1px solid var(--ink-100)', padding: 16 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        <svg width="110" height="110" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r={R} fill="none" stroke="var(--peach-100)" strokeWidth="14" />
+          {payload.slices.map((s, i) => {
+            const len = (s.value / 100) * C;
+            const el = (
+              <circle key={i} cx="50" cy="50" r={R} fill="none"
+                stroke={s.color} strokeWidth="14"
+                strokeDasharray={`${len} ${C - len}`}
+                strokeDashoffset={-offset}
+                transform="rotate(-90 50 50)"
+              />
+            );
+            offset += len;
+            return el;
+          })}
+          <text x="50" y="46" textAnchor="middle" fontSize="9" fill="var(--ink-500)">Tháng 5</text>
+          <text x="50" y="58" textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ink-900)">8.42tr</text>
+        </svg>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {payload.slices.map((s, i) => (
+            <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <div style={{ width: 8, height: 8, borderRadius: 2, background: s.color }} />
+              <div style={{ fontSize: 12, color: 'var(--ink-700)', flex: 1 }}>{s.label}</div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ink-900)' }}>{s.amount}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div style={{ marginTop: 10, fontSize: 11, color: 'var(--ink-500)' }}>{payload.prev}</div>
+    </div>
+  );
+}
+
+function LoanEligibilityCard({ payload }) {
+  return (
+    <div style={{ borderRadius: 16, background: '#fff', border: '1px solid var(--ink-100)', overflow: 'hidden' }}>
+      <div style={{
+        padding: '16px',
+        background: 'linear-gradient(135deg,#FFE8D2,#FFB266)',
+      }}>
+        <div style={{ fontSize: 11, color: 'var(--ink-700)', fontWeight: 500, letterSpacing: 0.4, textTransform: 'uppercase' }}>Hạn mức tối đa</div>
+        <div style={{ fontSize: 26, fontWeight: 800, color: 'var(--ink-900)' }}>{payload.max}</div>
+        <div style={{ display: 'flex', gap: 14, marginTop: 8, fontSize: 12, color: 'var(--ink-700)' }}>
+          <div>Lãi suất <b>{payload.rate}</b></div>
+          <div style={{ opacity: 0.5 }}>•</div>
+          <div>{payload.term}</div>
+        </div>
+      </div>
+      <div style={{ padding: '12px 14px' }}>
+        <div style={{ fontSize: 11, color: 'var(--ink-500)', marginBottom: 6, fontWeight: 600 }}>Gợi ý gói vay</div>
+        {payload.examples.map((e, i) => (
+          <div key={i} style={{
+            display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+            padding: '8px 0', borderBottom: i < payload.examples.length - 1 ? '1px dashed var(--ink-100)' : 'none',
+          }}>
+            <div>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-900)' }}>{e.amount}</div>
+              <div style={{ fontSize: 11, color: 'var(--ink-500)' }}>{e.term}</div>
+            </div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--orange-600)' }}>{e.monthly}/tháng</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function AtmListCard({ payload }) {
+  return (
+    <div style={{ borderRadius: 16, background: '#fff', border: '1px solid var(--ink-100)', overflow: 'hidden' }}>
+      {/* tiny faux map header */}
+      <div style={{
+        height: 80, position: 'relative',
+        background:
+          'linear-gradient(180deg, #F1ECE3 0%, #E8E0D2 100%)',
+      }}>
+        {/* roads */}
+        <div style={{ position: 'absolute', top: 30, left: -10, right: -10, height: 2, background: '#fff', transform: 'rotate(-4deg)' }} />
+        <div style={{ position: 'absolute', top: 55, left: -10, right: -10, height: 2, background: '#fff', transform: 'rotate(2deg)' }} />
+        <div style={{ position: 'absolute', top: 0, bottom: 0, left: '40%', width: 2, background: '#fff' }} />
+        {/* pins */}
+        {[{x:25,y:32,you:true},{x:62,y:22},{x:48,y:55},{x:78,y:60}].map((p, i) => (
+          <div key={i} style={{
+            position: 'absolute', left: `${p.x}%`, top: `${p.y}%`,
+            width: 14, height: 14, borderRadius: '50%',
+            background: p.you ? '#2563EB' : 'var(--orange-500)',
+            border: '2px solid #fff', boxShadow: '0 1px 3px rgba(0,0,0,0.2)',
+            transform: 'translate(-50%,-50%)',
+          }} />
+        ))}
+      </div>
+      <div style={{ padding: 8 }}>
+        {payload.items.map((it, i) => (
+          <div key={i} style={{
+            display: 'flex', alignItems: 'center', gap: 10,
+            padding: '10px 8px',
+            borderBottom: i < payload.items.length - 1 ? '1px solid var(--ink-100)' : 'none',
+          }}>
+            <div style={{
+              width: 32, height: 32, borderRadius: 8,
+              background: 'var(--peach-100)', color: 'var(--orange-600)',
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              fontSize: 15,
+            }}>{it.type === 'ATM' ? '🏧' : '🏢'}</div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-900)' }}>{it.name}</div>
+              <div style={{ fontSize: 11, color: 'var(--ink-500)' }}>{it.dist} • {it.open}</div>
+            </div>
+            <div style={{
+              fontSize: 11, fontWeight: 600,
+              padding: '3px 8px', borderRadius: 999,
+              background: '#ECFDF5', color: 'var(--success)',
+            }}>{it.status}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function ChatCard({ card, payload, options, onPick }) {
+  if (card === 'recipient-picker') return <RecipientPickerCard options={options} onPick={onPick} />;
+  if (card === 'transfer-confirm') return <TransferConfirmCard payload={payload} />;
+  if (card === 'transfer-confirm-big') return <TransferConfirmCard payload={payload} big />;
+  if (card === 'receipt')          return <ReceiptCard payload={payload} />;
+  if (card === 'balance-list')     return <BalanceListCard payload={payload} />;
+  if (card === 'spending-chart')   return <SpendingChartCard payload={payload} />;
+  if (card === 'loan-eligibility') return <LoanEligibilityCard payload={payload} />;
+  if (card === 'atm-list')         return <AtmListCard payload={payload} />;
+  if (card === 'lixi-compose')     return <LixiComposeCard payload={payload} />;
+  if (card === 'lixi-preview')     return <LixiCard amount={payload.amount} greeting={payload.greeting} />;
+  return null;
+}
+
+// ── Lì xì (red envelope) ─────────────────────────────────────────
+function LixiCard({ amount, greeting }) {
+  const [open, setOpen] = React.useState(false);
+  const coins = Array.from({ length: 14 }, (_, i) => ({
+    left: 5 + Math.random() * 90,
+    top:  10 + Math.random() * 30,
+    delay: 0.05 * i,
+  }));
+  return (
+    <div
+      className={'lixi' + (open ? ' open' : '')}
+      onClick={() => setOpen(o => !o)}
+      role="button"
+    >
+      <div className="lixi-pattern" />
+      <div className="lixi-greeting">{greeting}</div>
+      <div className="lixi-flap" />
+      <div className="lixi-seal">福</div>
+      <div className="lixi-amount">
+        <div className="lixi-amount-num">{amount}</div>
+        <div className="lixi-amount-label">{open ? 'Chúc mừng!' : 'Chạm để mở'}</div>
+      </div>
+      <div className="lixi-coins">
+        {coins.map((c, i) => (
+          <div key={i} className="lixi-coin"
+               style={{ left: `${c.left}%`, top: `${c.top}%`, '--d': `${c.delay}s` }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function LixiComposeCard({ payload }) {
+  return (
+    <div style={{
+      borderRadius: 16, background: '#fff', border: '1px solid var(--ink-100)', overflow: 'hidden',
+    }}>
+      <div style={{ display: 'flex', gap: 12, padding: 14 }}>
+        <div style={{ width: 84, flexShrink: 0 }}>
+          <LixiCard amount={payload.amountLabel} greeting="Tân Niên" />
+        </div>
+        <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div>
+            <div style={{ fontSize: 11, color: 'var(--ink-500)' }}>Gửi đến</div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-900)' }}>{payload.to}</div>
+          </div>
+          <div>
+            <div style={{ fontSize: 11, color: 'var(--ink-500)' }}>Số tiền</div>
+            <div style={{ fontSize: 18, fontWeight: 800, color: '#C8232C' }}>{payload.amountLabel}</div>
+          </div>
+        </div>
+      </div>
+      <div style={{ padding: '0 14px 12px' }}>
+        <div style={{ fontSize: 11, color: 'var(--ink-500)', marginBottom: 4 }}>Lời chúc</div>
+        <div style={{
+          padding: '10px 12px', borderRadius: 10, background: 'var(--peach-50)',
+          fontSize: 13, color: 'var(--ink-900)', lineHeight: 1.4, fontStyle: 'italic',
+        }}>"{payload.greeting}"</div>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { ChatCard, LixiCard });
+
+  
+  </script>
+  <script type="text/babel">
+// Inlined from v2/welcome.jsx
+// welcome.jsx — Three SHBuddy welcome / entry-state variations
+// Each variant offers the same five sample prompts but in different layouts.
+
+const WelcomeHeader = ({ mascotVariant, onOpenSettings }) => (
+  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 20px 0' }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <Mascot variant={mascotVariant} size={36} />
+      <div>
+        <div style={{ fontSize: 16, fontWeight: 800, color: '#fff', letterSpacing: 0.2 }}>SHBuddy</div>
+        <div style={{ fontSize: 11, color: 'rgba(255,255,255,0.78)', marginTop: -2 }}>Trợ lý ngân hàng AI</div>
+      </div>
+    </div>
+    <button
+      onClick={onOpenSettings}
+      style={{
+        width: 36, height: 36, borderRadius: 999, border: 'none',
+        background: 'rgba(255,255,255,0.18)',
+        backdropFilter: 'blur(8px)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        color: '#fff', fontSize: 16, cursor: 'pointer', fontFamily: 'inherit',
+      }}
+      aria-label="Cài đặt"
+    >⚙</button>
+  </div>
+);
+
+// ─────────────────────────────────────────────────────────────────
+// Variant A — Greeting hero + prompts list + categories rail
+// ─────────────────────────────────────────────────────────────────
+function WelcomeHero({ mascotVariant, onPick, onOpenSettings }) {
+  return (
+    <div className="warm-hero" style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden' }}>
+      {/* abstract landscape silhouette */}
+      <Skyline />
+      <div style={{ position: 'relative', zIndex: 2, paddingTop: 56, height: '100%', display: 'flex', flexDirection: 'column' }}>
+        <WelcomeHeader mascotVariant={mascotVariant} onOpenSettings={onOpenSettings} />
+        {/* greeting */}
+        <div style={{ padding: '28px 20px 18px', color: '#fff' }} className="fade-up">
+          <div style={{ fontSize: 13, opacity: 0.85, fontWeight: 500 }}>Chào buổi sáng, Phương 👋</div>
+          <div style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.15, marginTop: 4, textShadow: '0 1px 2px rgba(120,40,0,0.25)' }}>
+            Hôm nay mình<br/>có thể giúp gì cho bạn?
+          </div>
+        </div>
+
+        {/* prompts card */}
+        <div style={{
+          margin: '0 14px',
+          background: 'rgba(255,255,255,0.97)',
+          borderRadius: 24, padding: 14,
+          boxShadow: '0 18px 30px -16px rgba(120,40,0,0.34)',
+          backdropFilter: 'blur(8px)',
+        }} className="fade-up">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '2px 6px 10px' }}>
+            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-700)', textTransform: 'uppercase', letterSpacing: 0.8 }}>GỢI Ý CHO BẠN</div>
+            <div style={{ fontSize: 12, color: 'var(--orange-600)', fontWeight: 600 }}>Xem thêm</div>
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            {WELCOME_MENU_PROMPTS.map((p, index) => (
+              <button
+                key={p.id}
+                onClick={() => onPick(p.id)}
+                style={{
+                  display: 'flex', alignItems: 'center', gap: 12,
+                  padding: '12px 10px', borderRadius: 12,
+                  background: 'transparent', border: 'none',
+                  borderBottom: index === WELCOME_MENU_PROMPTS.length - 1 ? 'none' : '1px solid #F2ECE6',
+                  cursor: 'pointer', textAlign: 'left', fontFamily: 'inherit',
+                  transition: 'background 0.15s ease',
+                }}
+                onMouseEnter={(e)=>e.currentTarget.style.background='#FBF8F4'}
+                onMouseLeave={(e)=>e.currentTarget.style.background='transparent'}
+              >
+                <div style={{
+                  width: 36, height: 36, borderRadius: 11,
+                  background: '#FFF3E5', color: 'var(--orange-600)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: 17,
+                }}>{p.icon}</div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 14, fontWeight: 700, color: '#2D2A28', lineHeight: 1.25 }}>{p.label}</div>
+                  <div style={{ fontSize: 11.5, color: '#8A827B', marginTop: 1 }}>{p.tag}</div>
+                </div>
+                <div style={{ color: '#C7BFB8', fontSize: 17, fontWeight: 700, lineHeight: 1 }}>›</div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div style={{ flex: 1 }} />
+
+        <InputBar onSubmit={() => onPick('transfer')} />
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────
+// Variant B — Mascot centered, big input, suggestion grid
+// ─────────────────────────────────────────────────────────────────
+function WelcomeCentered({ mascotVariant, onPick, onOpenSettings }) {
+  return (
+    <div className="warm-hero-soft" style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden' }}>
+      <Skyline soft />
+      <div style={{ position: 'relative', zIndex: 2, paddingTop: 56, height: '100%', display: 'flex', flexDirection: 'column' }}>
+        <WelcomeHeader mascotVariant={mascotVariant} onOpenSettings={onOpenSettings} />
+
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 24px', textAlign: 'center' }} className="fade-up">
+          <div style={{ marginBottom: 14, filter: 'drop-shadow(0 10px 24px rgba(180,80,10,0.25))' }}>
+            <Mascot variant={mascotVariant} size={108} />
+          </div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: 'var(--ink-900)' }}>Xin chào! Mình là SHBuddy</div>
+          <div style={{ fontSize: 14, color: 'var(--ink-700)', marginTop: 6, maxWidth: 280, textWrap: 'pretty' }}>
+            Hỏi mình bất cứ điều gì về tài khoản, chi tiêu, hay giao dịch của bạn.
+          </div>
+        </div>
+
+        <div style={{ padding: '0 16px 14px' }} className="fade-up">
+          <div style={{ maxHeight: 360, overflowY: 'auto', paddingRight: 2, marginBottom: 12 }}>
+            <div style={{
+              display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8,
+            }}>
+            {SUGGESTED_PROMPTS.map(p => (
+              <button
+                key={p.id}
+                onClick={()=>onPick(p.id)}
+                style={{
+                  display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
+                  gap: 6, padding: '12px 12px', borderRadius: 16,
+                  background: 'rgba(255,255,255,0.92)',
+                  border: '1px solid rgba(255,255,255,0.7)',
+                  cursor: 'pointer', textAlign: 'center', fontFamily: 'inherit',
+                  backdropFilter: 'blur(6px)',
+                  boxShadow: 'var(--shadow-soft)',
+                  minHeight: 78,
+                }}
+              >
+                <div style={{ fontSize: 18 }}>{p.icon}</div>
+                <div style={{ width: '100%', fontSize: 12.5, fontWeight: 600, color: 'var(--ink-900)', lineHeight: 1.3, textAlign: 'center' }}>{p.label}</div>
+              </button>
+            ))}
+            </div>
+          </div>
+          <InputBar onSubmit={() => onPick('transfer')} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────
+// Variant C — Conversation-style "buddy intro" with horizontal chip rows
+// ─────────────────────────────────────────────────────────────────
+function WelcomeConversational({ mascotVariant, onPick, onOpenSettings }) {
+  return (
+    <div style={{ width: '100%', height: '100%', position: 'relative', overflow: 'hidden', background: 'var(--sand)' }}>
+      <div style={{ position: 'absolute', inset: 0 }} className="warm-hero">
+        <Skyline />
+      </div>
+      <div style={{
+        position: 'absolute', left: 0, right: 0, bottom: 0, top: '38%',
+        background: 'linear-gradient(180deg, transparent 0%, var(--sand) 24%, var(--sand) 100%)',
+        zIndex: 1,
+      }} />
+
+      <div style={{ position: 'relative', zIndex: 2, paddingTop: 56, height: '100%', display: 'flex', flexDirection: 'column' }}>
+        <WelcomeHeader mascotVariant={mascotVariant} onOpenSettings={onOpenSettings} />
+
+        <div style={{ padding: '24px 20px 0' }} className="fade-up">
+          <div style={{ fontSize: 12, color: 'rgba(255,255,255,0.85)', fontWeight: 500 }}>Hôm nay là 23/05/2026</div>
+          <div style={{ fontSize: 24, fontWeight: 800, color: '#fff', marginTop: 2, lineHeight: 1.2, textShadow: '0 1px 2px rgba(120,40,0,0.2)' }}>
+            Chào Phương! Hãy hỏi mình điều gì đó nhé 💬
+          </div>
+        </div>
+
+        {/* AI greeting bubble + chip rows */}
+        <div style={{ padding: '24px 16px 0', flex: 1, overflow: 'auto' }} className="fade-up">
+          <div style={{ display: 'flex', gap: 10, alignItems: 'flex-end', marginBottom: 12 }}>
+            <Mascot variant={mascotVariant} size={32} />
+            <div style={{
+              background: '#fff', padding: '10px 14px', borderRadius: '18px 18px 18px 4px',
+              maxWidth: '78%', boxShadow: 'var(--shadow-soft)', fontSize: 14, color: 'var(--ink-900)', lineHeight: 1.4,
+            }}>
+              Mình là trợ lý ngân hàng của bạn ✨ Một số điều mình có thể làm:
+            </div>
+          </div>
+
+          {/* prompt chips in flowing rows */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingLeft: 42 }}>
+            {SUGGESTED_PROMPTS.map(p => (
+              <button
+                key={p.id}
+                onClick={()=>onPick(p.id)}
+                style={{
+                  display: 'inline-flex', alignItems: 'center', gap: 6,
+                  padding: '9px 13px', borderRadius: 999,
+                  background: '#fff', border: '1px solid var(--ink-100)',
+                  cursor: 'pointer', fontFamily: 'inherit',
+                  fontSize: 13, fontWeight: 500, color: 'var(--ink-900)',
+                  boxShadow: 'var(--shadow-soft)',
+                }}
+              >
+                <span>{p.icon}</span>
+                <span>{p.label}</span>
+              </button>
+            ))}
+          </div>
+
+          <div style={{ marginTop: 18, paddingLeft: 42 }}>
+            <div style={{ fontSize: 11, color: 'var(--ink-500)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: 6 }}>Tiện ích nhanh</div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              {['Lịch sử', 'Thẻ của tôi', 'Sao kê', 'Mục tiêu'].map(s => (
+                <div key={s} style={{
+                  padding: '6px 10px', borderRadius: 8, background: 'rgba(255,255,255,0.7)',
+                  border: '1px solid var(--ink-100)', fontSize: 11.5, color: 'var(--ink-700)',
+                }}>{s}</div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <InputBar onSubmit={() => onPick('transfer')} />
+      </div>
+    </div>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────
+// Shared bits
+// ─────────────────────────────────────────────────────────────────
+function InputBar({ onSubmit, placeholder = 'Hỏi SHBuddy bất cứ điều gì...', floating = false }) {
+  return (
+    <div style={{
+      padding: '10px 12px 14px',
+      ...(floating ? { background: 'transparent' } : {}),
+    }}>
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 8,
+        padding: '8px 10px 8px 14px', borderRadius: 999,
+        background: '#fff', border: '1px solid var(--ink-100)',
+        boxShadow: 'var(--shadow-card)',
+      }}>
+        <div style={{ flex: 1, fontSize: 14, color: 'var(--ink-300)' }}>{placeholder}</div>
+        <button
+          onClick={onSubmit}
+          style={{
+            width: 36, height: 36, borderRadius: '50%',
+            background: 'linear-gradient(135deg, #FFB266, #E45F0A)',
+            border: 'none', color: '#fff', fontSize: 16, fontWeight: 700,
+            cursor: 'pointer', boxShadow: '0 4px 10px -2px rgba(228,95,10,0.5)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}
+        >↑</button>
+      </div>
+    </div>
+  );
+}
+
+// Abstract landscape — small mountain/dome silhouettes + sun, original (not the temple)
+function Skyline({ soft = false }) {
+  return (
+    <svg viewBox="0 0 400 220" preserveAspectRatio="none" style={{
+      position: 'absolute', left: 0, right: 0, top: 80, width: '100%', height: 240,
+      opacity: soft ? 0.55 : 0.9, pointerEvents: 'none',
+    }}>
+      {/* sun */}
+      <circle cx="320" cy="60" r="28" fill="rgba(255,250,230,0.6)" />
+      <circle cx="320" cy="60" r="18" fill="rgba(255,250,230,0.8)" />
+      {/* far hills */}
+      <path d="M0 150 Q 60 110 120 140 T 240 130 T 400 150 L 400 220 L 0 220 Z"
+            fill="rgba(180,55,5,0.18)" />
+      {/* mid hills with dome shapes */}
+      <path d="M0 180 Q 40 150 90 170 Q 130 140 180 170 Q 230 145 280 175 Q 330 155 400 180 L 400 220 L 0 220 Z"
+            fill="rgba(120,35,0,0.25)" />
+      {/* tiny abstract building silhouettes */}
+      <g fill="rgba(70,20,0,0.45)">
+        <rect x="60"  y="160" width="14" height="20" rx="2" />
+        <rect x="78"  y="150" width="8"  height="30" rx="2" />
+        <rect x="160" y="165" width="10" height="15" rx="2" />
+        <rect x="200" y="155" width="14" height="25" rx="2" />
+        <rect x="240" y="160" width="9"  height="20" rx="2" />
+        <rect x="280" y="150" width="14" height="30" rx="2" />
+        <polygon points="298,150 305,140 312,150" />
+      </g>
+      {/* tiny plane */}
+      <g fill="rgba(255,255,255,0.85)" transform="translate(70 60) rotate(-15)">
+        <path d="M 0 0 L 18 4 L 14 8 L 6 7 L 4 12 L 0 11 L 2 7 L -8 6 Z" />
+      </g>
+    </svg>
+  );
+}
+
+function Welcome({ variant, mascotVariant, onPick, onOpenSettings }) {
+  if (variant === 'centered')       return <WelcomeCentered mascotVariant={mascotVariant} onPick={onPick} onOpenSettings={onOpenSettings} />;
+  if (variant === 'conversational') return <WelcomeConversational mascotVariant={mascotVariant} onPick={onPick} onOpenSettings={onOpenSettings} />;
+  return <WelcomeHero mascotVariant={mascotVariant} onPick={onPick} onOpenSettings={onOpenSettings} />;
+}
+
+Object.assign(window, { Welcome, InputBar, Skyline });
+
+  
+  </script>
+  <script type="text/babel">
+// Inlined from v2/chat.jsx
+// chat.jsx — SHBuddy chat screen with three bubble-style variations.
+
+function ChatHeader({ mascotVariant, onBack, title = 'SHBuddy' }) {
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', gap: 12,
+      padding: '54px 16px 12px',
+      background: '#fff', borderBottom: '1px solid var(--ink-100)',
+      position: 'sticky', top: 0, zIndex: 10,
+    }}>
+      <button onClick={onBack} style={{
+        width: 36, height: 36, borderRadius: 999,
+        border: 'none', background: 'var(--peach-50)', color: 'var(--orange-600)',
+        cursor: 'pointer', fontSize: 18, fontWeight: 700,
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+      }}>‹</button>
+      <Mascot variant={mascotVariant} size={36} />
+      <div style={{ flex: 1 }}>
+        <div style={{ fontSize: 15, fontWeight: 700, color: 'var(--ink-900)' }}>{title}</div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: 'var(--success)' }}>
+          <span style={{ width: 6, height: 6, borderRadius: '50%', background: 'var(--success)' }} />
+          Đang trực tuyến
+        </div>
+      </div>
+      <button style={{
+        width: 36, height: 36, borderRadius: 999, border: 'none',
+        background: 'var(--peach-50)', color: 'var(--orange-600)',
+        cursor: 'pointer', fontSize: 16,
+      }}>⋯</button>
+    </div>
+  );
+}
+
+// Bubble styles ---------------------------------------------------------
+function bubbleWrapStyle(style, side) {
+  const isUser = side === 'user';
+  if (style === 'cards') {
+    return {
+      background: isUser ? 'var(--orange-500)' : '#fff',
+      color: isUser ? '#fff' : 'var(--ink-900)',
+      borderRadius: 14,
+      border: isUser ? 'none' : '1px solid var(--ink-100)',
+      padding: '10px 14px',
+      maxWidth: '80%',
+      boxShadow: isUser ? 'none' : 'var(--shadow-soft)',
+    };
+  }
+  if (style === 'floating') {
+    return {
+      background: isUser
+        ? 'linear-gradient(135deg, #FFB266, #E45F0A)'
+        : 'rgba(255,255,255,0.94)',
+      color: isUser ? '#fff' : 'var(--ink-900)',
+      borderRadius: isUser ? '20px 20px 6px 20px' : '20px 20px 20px 6px',
+      padding: '11px 16px',
+      maxWidth: '80%',
+      boxShadow: isUser
+        ? '0 10px 22px -10px rgba(228,95,10,0.5)'
+        : '0 8px 18px -10px rgba(120,40,0,0.18)',
+      backdropFilter: 'blur(6px)',
+      border: isUser ? 'none' : '1px solid rgba(255,255,255,0.7)',
+    };
+  }
+  // default rounded
+  return {
+    background: isUser ? 'var(--orange-500)' : '#fff',
+    color: isUser ? '#fff' : 'var(--ink-900)',
+    borderRadius: isUser ? '20px 20px 6px 20px' : '20px 20px 20px 6px',
+    padding: '10px 14px', maxWidth: '80%',
+    boxShadow: isUser ? '0 2px 6px rgba(228,95,10,0.18)' : 'var(--shadow-soft)',
+    border: isUser ? 'none' : '1px solid var(--ink-100)',
+  };
+}
+
+function Bubble({ side, style, children, withMascot, mascotVariant }) {
+  const isUser = side === 'user';
+  return (
+    <div className="bubble-in" style={{
+      display: 'flex', justifyContent: isUser ? 'flex-end' : 'flex-start',
+      alignItems: 'flex-end', gap: 8,
+    }}>
+      {!isUser && withMascot && <Mascot variant={mascotVariant} size={28} />}
+      {!isUser && !withMascot && <div style={{ width: 28 }} />}
+      <div style={bubbleWrapStyle(style, side)}>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function TypingBubble({ style, mascotVariant }) {
+  return (
+    <div style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }} className="bubble-in">
+      <Mascot variant={mascotVariant} size={28} />
+      <div style={{ ...bubbleWrapStyle(style, 'ai'), padding: '12px 16px' }}>
+        <div className="typing-dots">
+          <span /><span /><span />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Card wrapper that uses chat width ------------------------------------
+function CardBubble({ style, mascotVariant, children }) {
+  return (
+    <div className="bubble-in" style={{ display: 'flex', gap: 8, alignItems: 'flex-end' }}>
+      <Mascot variant={mascotVariant} size={28} />
+      <div style={{ width: 'calc(100% - 44px)', maxWidth: 320 }}>{children}</div>
+    </div>
+  );
+}
+
+// Action buttons (Confirm / Edit / Cancel) -----------------------------
+function ActionButtons({ actions, onAction }) {
+  const acts = actions || ['confirm', 'edit', 'cancel'];
+  const renderPrimary = () => {
+    if (acts.includes('confirm-big')) {
+      return (
+        <button onClick={() => onAction('confirm-big')} style={primaryBtn}>
+          🔐 Xác thực & chuyển 25 triệu
+        </button>
+      );
+    }
+    if (acts.includes('lixi-send')) {
+      return (
+        <button onClick={() => onAction('lixi-send')} style={{...primaryBtn,
+          background: 'linear-gradient(135deg, #FF7A7A, #C8232C)'}}>
+          🧧 Gửi lì xì cho mẹ
+        </button>
+      );
+    }
+    if (acts.includes('confirm')) {
+      return (
+        <button onClick={() => onAction('confirm')} style={primaryBtn}>
+          Xác nhận chuyển tiền
+        </button>
+      );
+    }
+    return null;
+  };
+  const editLabel = acts.includes('lixi-edit') ? '✎ Đổi lời chúc' : '✎ Chỉnh sửa';
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, paddingLeft: 36 }} className="bubble-in">
+      {renderPrimary()}
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button
+          onClick={() => onAction(acts.includes('lixi-edit') ? 'lixi-edit' : 'edit')}
+          style={secondaryBtn}>{editLabel}</button>
+        <button
+          onClick={() => onAction('cancel')}
+          style={{...secondaryBtn, color: 'var(--danger)'}}>Hủy</button>
+      </div>
+    </div>
+  );
+}
+
+const primaryBtn = {
+  padding: '13px 16px', borderRadius: 14, border: 'none',
+  background: 'linear-gradient(135deg, #FFB266, #E45F0A)',
+  color: '#fff', fontWeight: 700, fontSize: 14, fontFamily: 'inherit',
+  cursor: 'pointer', boxShadow: '0 6px 14px -4px rgba(228,95,10,0.45)',
+  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
+};
+const secondaryBtn = {
+  flex: 1, padding: '11px 12px', borderRadius: 12,
+  border: '1px solid var(--ink-100)', background: '#fff',
+  color: 'var(--ink-900)', fontWeight: 600, fontSize: 13, fontFamily: 'inherit',
+  cursor: 'pointer',
+};
+
+// Follow-up chips -------------------------------------------------------
+function Followups({ items, onPick }) {
+  return (
+    <div style={{ paddingLeft: 36, display: 'flex', flexWrap: 'wrap', gap: 6 }} className="bubble-in">
+      {items.map((t, i) => (
+        <button key={i}
+          onClick={() => onPick(t)}
+          style={{
+            padding: '8px 12px', borderRadius: 999,
+            background: 'rgba(255,255,255,0.9)', border: '1px solid var(--ink-100)',
+            color: 'var(--ink-900)', fontSize: 12.5, fontWeight: 500,
+            cursor: 'pointer', fontFamily: 'inherit',
+          }}>{t}</button>
+      ))}
+    </div>
+  );
+}
+
+// Input bar at bottom of chat ------------------------------------------
+function ChatInputBar({ onSend }) {
+  const [val, setVal] = React.useState('');
+  return (
+    <div style={{
+      padding: '10px 12px 14px',
+      borderTop: '1px solid var(--ink-100)',
+      background: '#fff',
+    }}>
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 8,
+        padding: '6px 6px 6px 14px', borderRadius: 999,
+        background: 'var(--sand)',
+      }}>
+        <input
+          value={val}
+          onChange={e => setVal(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter' && val.trim()) { onSend(val); setVal(''); }}}
+          placeholder="Nhắn cho SHBuddy..."
+          style={{
+            flex: 1, border: 'none', background: 'transparent', outline: 'none',
+            fontSize: 14, fontFamily: 'inherit', color: 'var(--ink-900)',
+          }}
+        />
+        <button
+          onClick={() => { if (val.trim()) { onSend(val); setVal(''); }}}
+          style={{
+            width: 36, height: 36, borderRadius: '50%',
+            background: 'linear-gradient(135deg, #FFB266, #E45F0A)',
+            border: 'none', color: '#fff', fontSize: 16, fontWeight: 700,
+            cursor: 'pointer',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }}>↑</button>
+      </div>
+    </div>
+  );
+}
+
+// Main chat screen ------------------------------------------------------
+function ChatScreen({ conversationId, bubbleStyle, mascotVariant, onBack, onSwitchConvo }) {
+  const baseBeats = window.CONVERSATIONS[conversationId] || [];
+  const [played, setPlayed] = React.useState([]); // beats added one at a time
+  const [typing, setTyping] = React.useState(false);
+  const [awaiting, setAwaiting] = React.useState(false); // pause at choice/end
+  const [modal, setModal] = React.useState(null); // null | 'faceid' | 'hold'
+  const scrollRef = React.useRef(null);
+  const indexRef = React.useRef(0);
+  const conversationRef = React.useRef(conversationId);
+
+  // Reset when conversation changes
+  React.useEffect(() => {
+    setPlayed([]);
+    setTyping(false);
+    setAwaiting(false);
+    setModal(null);
+    indexRef.current = 0;
+    conversationRef.current = conversationId;
+  }, [conversationId]);
+
+  // Auto-play beats with delays
+  React.useEffect(() => {
+    if (awaiting) return;
+    let cancelled = false;
+    const playNext = async () => {
+      while (!cancelled && indexRef.current < baseBeats.length) {
+        const beat = baseBeats[indexRef.current];
+        if (beat.kind === 'choice' || beat.kind === 'end') {
+          setPlayed(p => [...p, { ...beat, _i: indexRef.current }]);
+          indexRef.current += 1;
+          setAwaiting(true);
+          return;
+        }
+        // user bubbles: appear fast; ai: typing then message
+        if (beat.kind === 'user') {
+          await wait(beat._first ? 0 : 220);
+          if (cancelled) return;
+          setPlayed(p => [...p, { ...beat, _i: indexRef.current }]);
+        } else {
+          setTyping(true);
+          await wait(700);
+          if (cancelled) return;
+          setTyping(false);
+          setPlayed(p => [...p, { ...beat, _i: indexRef.current }]);
+        }
+        indexRef.current += 1;
+        await wait(120);
+      }
+    };
+    playNext();
+    return () => { cancelled = true; };
+  }, [conversationId, awaiting]);
+
+  // auto-scroll
+  React.useEffect(() => {
+    const el = scrollRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [played, typing]);
+
+  const handleAction = (action) => {
+    if (action === 'confirm') {
+      setPlayed(p => p.filter(b => b.kind !== 'choice'));
+      indexRef.current = 0;
+      setAwaiting(false);
+      conversationRef.current = 'transfer-success';
+      onSwitchConvo && onSwitchConvo('transfer-success');
+    } else if (action === 'confirm-big') {
+      // Face ID → countdown → success
+      setPlayed(p => p.filter(b => b.kind !== 'choice'));
+      setModal('faceid');
+      setTimeout(() => {
+        setModal('hold');
+        // hold modal handles its own countdown and calls complete
+      }, 1800);
+    } else if (action === 'lixi-send') {
+      setPlayed(p => p.filter(b => b.kind !== 'choice'));
+      indexRef.current = 0;
+      setAwaiting(false);
+      conversationRef.current = 'lixi-success';
+      onSwitchConvo && onSwitchConvo('lixi-success');
+    } else if (action === 'edit' || action === 'lixi-edit') {
+      setPlayed(p => [...p.filter(b => b.kind !== 'choice'),
+        { kind: 'ai-text',
+          text: action === 'lixi-edit'
+            ? 'Được, bạn muốn đổi lời chúc thành gì? 💌'
+            : 'Được nha, bạn muốn thay đổi gì? Mình có thể chỉnh số tiền, người nhận, hoặc nội dung.',
+          _i: 99 }]);
+    } else if (action === 'cancel') {
+      setPlayed(p => [...p.filter(b => b.kind !== 'choice'),
+        { kind: 'ai-text', text: 'Đã hủy giao dịch. Bạn cần mình giúp gì khác không? 🙂', _i: 99 }]);
+    }
+  };
+
+  const completeBigTransfer = () => {
+    setModal(null);
+    indexRef.current = 0;
+    setAwaiting(false);
+    conversationRef.current = 'big-transfer-success';
+    onSwitchConvo && onSwitchConvo('big-transfer-success');
+  };
+
+  const cancelBigTransfer = () => {
+    setModal(null);
+    setPlayed(p => [...p, { kind: 'ai-text',
+      text: 'Đã huỷ giao dịch trong thời gian chờ. Tiền chưa bị trừ. 🛡️', _i: 999 }]);
+  };
+
+  const handleFollowup = (text) => {
+    // append a user bubble + simple AI ack to keep things moving
+    setPlayed(p => [...p.filter(b => b.kind !== 'end'),
+      { kind: 'user', text, _i: 100 + p.length }]);
+    setTimeout(() => {
+      setPlayed(p => [...p, { kind: 'ai-text', text: 'Mình đang xử lý yêu cầu này nhé... ✨', _i: 200 + p.length }]);
+    }, 400);
+  };
+
+  return (
+    <div style={{
+      width: '100%', height: '100%', display: 'flex', flexDirection: 'column',
+      background: 'var(--sand)',
+    }}>
+      <ChatHeader mascotVariant={mascotVariant} onBack={onBack} />
+
+      <div ref={scrollRef} style={{
+        flex: 1, overflowY: 'auto', padding: '14px 14px 8px',
+        display: 'flex', flexDirection: 'column', gap: 10,
+        backgroundImage:
+          'radial-gradient(120% 50% at 50% 0%, rgba(255,180,100,0.12) 0%, transparent 50%)',
+      }}>
+        {played.map((b, i) => {
+          if (b.kind === 'user' || b.kind === 'ai-text') {
+            return (
+              <Bubble key={`${b._i}-${i}`} side={b.kind === 'user' ? 'user' : 'ai'}
+                      style={bubbleStyle} withMascot mascotVariant={mascotVariant}>
+                <span style={{ fontSize: 14, lineHeight: 1.45 }}>{b.text}</span>
+              </Bubble>
+            );
+          }
+          if (b.kind === 'ai-card') {
+            return (
+              <CardBubble key={`${b._i}-${i}`} style={bubbleStyle} mascotVariant={mascotVariant}>
+                <ChatCard card={b.card} payload={b.payload} options={b.options} onPick={(o) => handleFollowup(o.name)} />
+              </CardBubble>
+            );
+          }
+          if (b.kind === 'choice') {
+            return <ActionButtons key={`${b._i}-${i}`} actions={b.actions} onAction={handleAction} />;
+          }
+          if (b.kind === 'end') {
+            return <Followups key={`${b._i}-${i}`} items={b.followups} onPick={handleFollowup} />;
+          }
+          return null;
+        })}
+        {typing && <TypingBubble style={bubbleStyle} mascotVariant={mascotVariant} />}
+      </div>
+
+      <ChatInputBar onSend={handleFollowup} />
+
+      {modal === 'faceid' && <FaceIdModal />}
+      {modal === 'hold' && (
+        <HoldCountdownModal onComplete={completeBigTransfer} onCancel={cancelBigTransfer} />
+      )}
+    </div>
+  );
+}
+
+const wait = (ms) => new Promise(res => setTimeout(res, ms));
+
+// ── Face ID modal ────────────────────────────────────────────────
+function FaceIdModal() {
+  return (
+    <div className="shb-modal-overlay">
+      <div className="shb-modal">
+        <div className="faceid-ring">
+          <span className="faceid-icon">😊</span>
+          <div className="faceid-scanline" />
+        </div>
+        <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--ink-900)' }}>
+          Xác thực Face ID
+        </div>
+        <div style={{ fontSize: 13, color: 'var(--ink-500)', marginTop: 4, marginBottom: 6 }}>
+          Đang quét khuôn mặt của bạn...
+        </div>
+        <div style={{
+          fontSize: 11, color: 'var(--orange-700)', fontWeight: 600,
+          background: 'var(--peach-50)', padding: '8px 12px',
+          borderRadius: 10, marginTop: 8,
+        }}>
+          🛡️ Giao dịch lớn cần xác thực sinh trắc học
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── Hold countdown modal ─────────────────────────────────────────
+function HoldCountdownModal({ onComplete, onCancel }) {
+  const TOTAL = 5; // seconds
+  const [remaining, setRemaining] = React.useState(TOTAL);
+  const startRef = React.useRef(Date.now());
+  const cancelledRef = React.useRef(false);
+
+  React.useEffect(() => {
+    const tick = () => {
+      if (cancelledRef.current) return;
+      const elapsed = (Date.now() - startRef.current) / 1000;
+      const r = Math.max(0, TOTAL - elapsed);
+      setRemaining(r);
+      if (r <= 0) onComplete();
+      else requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    return () => { cancelledRef.current = true; };
+  }, []);
+
+  const handleCancel = () => {
+    cancelledRef.current = true;
+    onCancel();
+  };
+
+  // Ring: 96x96, radius 42, circumference 263.9
+  const R = 42, C = 2 * Math.PI * R;
+  const progress = remaining / TOTAL;
+  const offset = C * (1 - progress);
+
+  return (
+    <div className="shb-modal-overlay">
+      <div className="shb-modal">
+        <div className="countdown-ring">
+          <svg width="96" height="96" viewBox="0 0 96 96">
+            <circle cx="48" cy="48" r={R} fill="none" strokeWidth="6"
+                    className="ring-track" />
+            <circle cx="48" cy="48" r={R} fill="none" strokeWidth="6"
+                    strokeLinecap="round"
+                    className="ring-fill"
+                    strokeDasharray={C}
+                    strokeDashoffset={offset} />
+          </svg>
+          <div className="ring-num">{Math.ceil(remaining)}</div>
+        </div>
+        <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--ink-900)' }}>
+          Đang gửi 25.000.000 ₫
+        </div>
+        <div style={{ fontSize: 12.5, color: 'var(--ink-500)', marginTop: 6, lineHeight: 1.4 }}>
+          Bạn có thể huỷ giao dịch trong {Math.ceil(remaining)} giây nữa.<br/>
+          Tiền sẽ chỉ chuyển sau khi đếm ngược kết thúc.
+        </div>
+        <button
+          onClick={handleCancel}
+          style={{
+            marginTop: 14, width: '100%', padding: '12px 14px',
+            borderRadius: 12, border: '1px solid var(--ink-100)', background: '#fff',
+            color: 'var(--danger)', fontWeight: 700, fontSize: 14, fontFamily: 'inherit',
+            cursor: 'pointer',
+          }}
+        >Huỷ ngay</button>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { ChatScreen });
+
+  
+  </script>
+  <script type="text/babel">
+// Inlined from v2/settings.jsx
+// settings.jsx — SHBuddy settings: AI mode + privacy + permissions
+
+function Settings({ onBack, mode, setMode, perms, setPerms, mascotVariant }) {
+  return (
+    <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', background: 'var(--sand)' }}>
+      {/* Header */}
+      <div style={{
+        display: 'flex', alignItems: 'center', gap: 12,
+        padding: '54px 16px 12px',
+        background: '#fff', borderBottom: '1px solid var(--ink-100)',
+        position: 'sticky', top: 0, zIndex: 10,
+      }}>
+        <button onClick={onBack} style={{
+          width: 36, height: 36, borderRadius: 999, border: 'none',
+          background: 'var(--peach-50)', color: 'var(--orange-600)',
+          cursor: 'pointer', fontSize: 18, fontWeight: 700,
+        }}>‹</button>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 16, fontWeight: 800, color: 'var(--ink-900)' }}>Cài đặt SHBuddy</div>
+          <div style={{ fontSize: 11, color: 'var(--ink-500)' }}>Quyền riêng tư & chế độ AI</div>
+        </div>
+        <Mascot variant={mascotVariant} size={32} />
+      </div>
+
+      <div style={{ flex: 1, overflowY: 'auto', padding: '16px 16px 24px' }}>
+        {/* AI Mode toggle */}
+        <SectionLabel>Chế độ xử lý AI</SectionLabel>
+        <div style={{
+          background: '#fff', borderRadius: 16, padding: 4,
+          border: '1px solid var(--ink-100)',
+          display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 4,
+          marginBottom: 10,
+        }}>
+          <ModeOption
+            active={mode === 'edge'}
+            onClick={() => setMode('edge')}
+            icon="📱"
+            title="Edge"
+            subtitle="Trên thiết bị"
+          />
+          <ModeOption
+            active={mode === 'server'}
+            onClick={() => setMode('server')}
+            icon="☁️"
+            title="Server"
+            subtitle="Đám mây bảo mật"
+          />
+        </div>
+        <div style={{
+          padding: '12px 14px', borderRadius: 12,
+          background: mode === 'edge' ? '#E8F6F0' : '#FFF1E2',
+          fontSize: 12, color: 'var(--ink-700)', lineHeight: 1.5,
+          marginBottom: 18,
+        }}>
+          {mode === 'edge' ? (
+            <>
+              <b style={{ color: '#0F8F6E' }}>Riêng tư tối đa.</b> Mọi câu hỏi và dữ liệu giao dịch
+              được xử lý hoàn toàn trên iPhone của bạn. Không có dữ liệu nào rời khỏi thiết bị.
+              Tính năng phức tạp như phân tích chi tiêu sâu có thể chậm hơn.
+            </>
+          ) : (
+            <>
+              <b style={{ color: 'var(--orange-700)' }}>Đầy đủ tính năng.</b> Câu hỏi được xử lý
+              trên hạ tầng bảo mật của SHB, mã hoá đầu cuối. Đáp ứng nhanh hơn cho các tác vụ
+              phức tạp. Không lưu nội dung sau 30 ngày.
+            </>
+          )}
+        </div>
+
+        {/* Privacy controls */}
+        <SectionLabel>Quyền riêng tư</SectionLabel>
+        <Card>
+          <Toggle
+            icon="👁️" title="Ẩn số dư mặc định"
+            sub="Tự ẩn số tiền khi mở app, chạm vào để hiện"
+            value={perms.maskBalance} onChange={v => setPerms(p => ({...p, maskBalance: v}))}
+          />
+          <Toggle
+            icon="🔒" title="Chế độ riêng tư khi chia sẻ màn hình"
+            sub="Tự che số tài khoản và số dư"
+            value={perms.privacyMode} onChange={v => setPerms(p => ({...p, privacyMode: v}))}
+          />
+          <Toggle
+            icon="📊" title="Cho phép phân tích chi tiêu"
+            sub="Buddy đọc giao dịch để gợi ý cá nhân hoá"
+            value={perms.analytics} onChange={v => setPerms(p => ({...p, analytics: v}))}
+            last
+          />
+        </Card>
+
+        {/* Permissions */}
+        <SectionLabel>Buddy có thể làm gì?</SectionLabel>
+        <Card>
+          <Toggle
+            icon="💸" title="Chuyển khoản dưới 2 triệu"
+            sub="Không cần xác thực mỗi lần"
+            value={perms.smallTransfer} onChange={v => setPerms(p => ({...p, smallTransfer: v}))}
+          />
+          <Toggle
+            icon="🛡️" title="Yêu cầu Face ID cho giao dịch > 10tr"
+            sub="Bắt buộc xác thực sinh trắc học"
+            value={perms.bigTransferAuth} onChange={v => setPerms(p => ({...p, bigTransferAuth: v}))}
+            locked
+          />
+          <Toggle
+            icon="⏱️" title="Trì hoãn 5 giây trước khi chuyển"
+            sub="Cho phép huỷ giao dịch lớn ngay sau khi xác nhận"
+            value={perms.holdLargeTx} onChange={v => setPerms(p => ({...p, holdLargeTx: v}))}
+          />
+          <Toggle
+            icon="🤖" title="Tự động gợi ý hành động"
+            sub="VD: 'Lương về rồi, chuyển 10% vào tiết kiệm?'"
+            value={perms.proactive} onChange={v => setPerms(p => ({...p, proactive: v}))}
+            last
+          />
+        </Card>
+
+        {/* Voice + biometric */}
+        <SectionLabel>Xác thực</SectionLabel>
+        <Card>
+          <Toggle
+            icon="😊" title="Face ID"
+            sub="Đã liên kết với iPhone của bạn"
+            value={perms.faceId} onChange={v => setPerms(p => ({...p, faceId: v}))}
+          />
+          <Toggle
+            icon="🎙️" title="Sinh trắc giọng nói"
+            sub="Xác nhận giao dịch bằng cụm từ riêng"
+            value={perms.voiceId} onChange={v => setPerms(p => ({...p, voiceId: v}))}
+            last
+          />
+        </Card>
+
+        {/* Footer */}
+        <div style={{
+          marginTop: 18, padding: '12px 14px', borderRadius: 12,
+          background: 'rgba(20,163,127,0.08)',
+          fontSize: 11.5, color: 'var(--ink-700)', lineHeight: 1.5,
+          display: 'flex', gap: 8,
+        }}>
+          <span style={{ fontSize: 16 }}>🛡️</span>
+          <span>
+            <b>SHBuddy không bao giờ</b> chuyển tiền hay xem dữ liệu nhạy cảm khi không có xác nhận từ bạn.
+            Bạn có thể xem nhật ký mọi hành động trong{' '}
+            <a style={{ color: 'var(--orange-600)', fontWeight: 600 }}>Lịch sử Buddy</a>.
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function SectionLabel({ children }) {
+  return (
+    <div style={{
+      fontSize: 11, fontWeight: 700, color: 'var(--ink-500)',
+      letterSpacing: 0.6, textTransform: 'uppercase',
+      padding: '0 6px 8px', marginTop: 6,
+    }}>{children}</div>
+  );
+}
+
+function Card({ children }) {
+  return (
+    <div style={{
+      background: '#fff', borderRadius: 16,
+      border: '1px solid var(--ink-100)', overflow: 'hidden',
+      marginBottom: 18,
+    }}>{children}</div>
+  );
+}
+
+function ModeOption({ active, onClick, icon, title, subtitle }) {
+  return (
+    <button
+      onClick={onClick}
+      style={{
+        display: 'flex', alignItems: 'center', gap: 10,
+        padding: '10px 12px', borderRadius: 12,
+        background: active ? 'linear-gradient(135deg,#FFE0BD,#FFB266)' : 'transparent',
+        border: 'none', cursor: 'pointer', fontFamily: 'inherit',
+        textAlign: 'left',
+      }}
+    >
+      <div style={{ fontSize: 22 }}>{icon}</div>
+      <div>
+        <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-900)' }}>{title}</div>
+        <div style={{ fontSize: 10.5, color: 'var(--ink-700)' }}>{subtitle}</div>
+      </div>
+    </button>
+  );
+}
+
+function Toggle({ icon, title, sub, value, onChange, last, locked }) {
+  return (
+    <div style={{
+      display: 'flex', alignItems: 'center', gap: 12,
+      padding: '12px 14px',
+      borderBottom: last ? 'none' : '1px solid var(--ink-100)',
+    }}>
+      <div style={{
+        width: 32, height: 32, borderRadius: 9,
+        background: 'var(--peach-50)', color: 'var(--orange-600)',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        fontSize: 16, flexShrink: 0,
+      }}>{icon}</div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-900)' }}>
+          {title}
+          {locked && <span style={{ marginLeft: 6, fontSize: 10, color: 'var(--ink-500)' }}>🔒</span>}
+        </div>
+        <div style={{ fontSize: 11, color: 'var(--ink-500)', marginTop: 2, lineHeight: 1.35 }}>{sub}</div>
+      </div>
+      <button
+        onClick={() => !locked && onChange(!value)}
+        disabled={locked}
+        style={{
+          width: 44, height: 26, borderRadius: 999, border: 'none',
+          background: value ? 'var(--orange-500)' : '#D8CDC2',
+          position: 'relative', cursor: locked ? 'not-allowed' : 'pointer',
+          opacity: locked ? 0.6 : 1, transition: 'background 0.15s',
+          flexShrink: 0,
+        }}
+      >
+        <div style={{
+          position: 'absolute', top: 2, left: value ? 20 : 2,
+          width: 22, height: 22, borderRadius: '50%', background: '#fff',
+          transition: 'left 0.15s ease',
+          boxShadow: '0 2px 4px rgba(0,0,0,0.15)',
+        }} />
+      </button>
+    </div>
+  );
+}
+
+Object.assign(window, { Settings });
+
+  
+  </script>
+  <script type="text/babel">
+// Inlined and demo-trimmed from v2/app.jsx
+// app.jsx — SHBuddy v2 standalone demo app (no tweaks panel)
+
+const DEMO = {
+  mascot: 'squircle',
+  bubbleStyle: 'rounded',
+  welcomeVariant: 'hero'
+};
+
+function App() {
+  const [screen, setScreen] = React.useState('welcome'); // 'welcome' | 'chat' | 'settings'
+  const [conversationId, setConversationId] = React.useState('transfer');
+  const fitRef = React.useRef(null);
+
+  // Settings state
+  const [aiMode, setAiMode] = React.useState('server'); // 'edge' | 'server'
+  const [perms, setPerms] = React.useState({
+    maskBalance: false,
+    privacyMode: true,
+    analytics: true,
+    smallTransfer: true,
+    bigTransferAuth: true,
+    holdLargeTx: true,
+    proactive: true,
+    faceId: true,
+    voiceId: false
+  });
+
+  const PHONE_W = 473, PHONE_H = 844;
+
+  React.useEffect(() => {
+    const resize = () => {
+      const el = fitRef.current;
+      if (!el) return;
+      const padX = 40, padY = 140;
+      const s = Math.min(
+        (window.innerWidth - padX) / PHONE_W,
+        (window.innerHeight - padY) / PHONE_H,
+        (window.innerHeight * 0.75) / PHONE_H,
+        1.2
+      );
+      el.style.setProperty('--s', s);
+      el.style.width = PHONE_W * s + 'px';
+      el.style.height = PHONE_H * s + 'px';
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
+
+  const openConversation = (id) => {
+    setConversationId(id);
+    setScreen('chat');
+  };
+
+  const screenLabel = {
+    welcome: '01 Welcome',
+    chat: '02 Chat',
+    settings: '03 Settings'
+  }[screen];
+
+  return (
+    <div className="stage" data-screen-label={screenLabel}>
+      <div className="phone-fit" ref={fitRef} style={{ width: '484px' }}>
+        <IOSDevice width={PHONE_W} height={PHONE_H} dark={false} title={undefined}>
+          <div className="shb-screen">
+            {screen === 'welcome' && (
+              <Welcome
+                variant={DEMO.welcomeVariant}
+                mascotVariant={DEMO.mascot}
+                onPick={openConversation}
+                onOpenSettings={() => setScreen('settings')}
+              />
+            )}
+
+            {screen === 'chat' && (
+              <ChatScreen
+                conversationId={conversationId}
+                bubbleStyle={DEMO.bubbleStyle}
+                mascotVariant={DEMO.mascot}
+                onBack={() => setScreen('welcome')}
+                onSwitchConvo={(id) => setConversationId(id)}
+              />
+            )}
+
+            {screen === 'settings' && (
+              <Settings
+                onBack={() => setScreen('welcome')}
+                mode={aiMode}
+                setMode={setAiMode}
+                perms={perms}
+                setPerms={setPerms}
+                mascotVariant={DEMO.mascot}
+              />
+            )}
+          </div>
+        </IOSDevice>
+      </div>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root-v2')).render(<App />);
+
+  
+  </script>
+  <script type="text/babel">
+  // Inlined from arch/arch-data.jsx
+// arch-data.jsx — Architecture diagram scenarios + node positions
+
+// Layout coordinates inside the 1384 × 740 diagram area (after padding)
+// (we account for the actual 1440x900 canvas minus 28px padding sides + 100 bottom)
+// I'll author in canvas-pixel space and the SVG will overlay correctly.
+
+const GRID = {
+  canvasW: 1060,
+  canvasH: 830,
+  sidePad: 28,
+  colW: 290,
+  colGap: 67,
+  topRowY: 100,
+  midColY: 160,
+  bottomY: 470,
+};
+
+const colLeft = GRID.sidePad;
+const colMid = colLeft + GRID.colW + GRID.colGap;
+const colRight = colMid + GRID.colW + GRID.colGap;
+const userW = 240;
+
+const LAYOUT = {
+  // Full diagram area (.arch-diagram with no padding) — boxes + SVG share these coords
+  canvas: { w: GRID.canvasW, h: GRID.canvasH },
+  user:    { x: colMid + (GRID.colW - userW) / 2, y: 20, w: userW, h: 48 },
+  memory:  { x: colLeft,  y: GRID.topRowY, w: GRID.colW, h: 540 },
+  slm:     { x: colMid,   y: GRID.midColY, w: GRID.colW, h: 270 },
+  skills:  { x: colRight, y: GRID.topRowY, w: GRID.colW, h: 540 },
+  bank:    { x: colMid,   y: GRID.bottomY, w: GRID.colW, h: 170 },
+};
+
+// Edges: id, from, to, fromPort, toPort (one of: top/bottom/left/right + offset)
+// We compute actual coords from LAYOUT.
+const EDGES = [
+  { id: 'user→slm',     from: 'user',   to: 'slm',     fromPort: 'bottom', toPort: 'top' },
+  { id: 'mem↔slm',      from: 'memory', to: 'slm',     fromPort: 'rightT', toPort: 'left' },
+  { id: 'slm↔skills',   from: 'slm',    to: 'skills',  fromPort: 'right',  toPort: 'leftT' },
+  { id: 'mem↔bank',     from: 'memory', to: 'bank',    fromPort: 'rightB', toPort: 'left' },
+  { id: 'skills↔bank',  from: 'skills', to: 'bank',    fromPort: 'leftB',  toPort: 'right' },
+  { id: 'slm↔bank',     from: 'slm',    to: 'bank',    fromPort: 'bottom', toPort: 'top' },
+];
+
+// Pretty-print JSON for the code panel
+const json = (o, indent = 2) => JSON.stringify(o, null, indent);
+
+// ─────────────────────────────────────────────────────────────
+// Scenario: "Phân tích chi tiêu tháng này"
+// Each step: t (start ms), duration, edge id (active), packet label,
+//   activeBoxes, focusItem (sub-item id inside a box), panel text, code
+// ─────────────────────────────────────────────────────────────
+const SCENARIO_SPENDING = {
+  id: 'spending',
+  title: 'Phân tích chi tiêu tháng này',
+  user: 'Phân tích chi tiêu tháng này giúp mình với 📊',
+  description: 'Người dùng yêu cầu SHBuddy phân tích chi tiêu trong tháng. Agent lần lượt truy xuất bộ nhớ, gọi công cụ phân tích, truy vấn Core Banking và trả kết quả về dưới dạng biểu đồ.',
+  totalDuration: 11500,
+  steps: [
+    {
+      t: 0, duration: 900,
+      edge: 'user→slm', packet: 'câu hỏi',
+      activeBoxes: ['user', 'slm'],
+      title: '1. Ý định người dùng đến Agent',
+      desc: 'Câu hỏi được gửi vào SHBuddy. Small Language Model (Gemma 4 chạy trên thiết bị) nhận văn bản gốc kèm user_id do ứng dụng đính kèm.',
+      code: { lang: 'json', body: json({
+        user_id: 12,
+        text: 'Phân tích chi tiêu tháng này giúp mình với',
+        client: 'iOS · SHBuddy 1.2',
+        timestamp: '2026-05-23T09:42:11+07'
+      }) },
+      flow: ['Thiết bị người dùng', 'SLM'],
+    },
+    {
+      t: 900, duration: 900,
+      edge: 'mem↔slm', packet: 'get_context()',
+      activeBoxes: ['slm', 'memory'],
+      focus: 'memory:short',
+      title: '2. Lấy bối cảnh hội thoại gần đây',
+      desc: 'Trước khi suy luận, SHBuddy đọc vài lượt hội thoại gần nhất trong bộ nhớ ngắn hạn để hiểu các từ tham chiếu như "tháng này".',
+      code: { lang: 'fn', body:
+`Memory.get_recent_turns(
+  user_id = 12,
+  n = 5,
+)
+→ [
+  { ts: "09:40:14", role: "user", text: "Số dư hiện tại?" },
+  { ts: "09:40:18", role: "assistant", text: "TK của bạn có ..." },
+  …
+]` },
+      flow: ['SLM', 'Memory · ngắn hạn'],
+    },
+    {
+      t: 1800, duration: 900,
+      edge: 'mem↔slm', packet: 'get_profile()',
+      activeBoxes: ['slm', 'memory'],
+      focus: 'memory:long',
+      title: '3. Tải hồ sơ người dùng dài hạn',
+      desc: 'SHBuddy lấy hồ sơ dài hạn — quốc gia, độ tuổi, tài khoản chính, mức chi tiêu — để câu trả lời được cá nhân hoá.',
+      code: { lang: 'fn', body:
+`Memory.get_profile(user_id = 12)
+→ {
+  country: "VN",
+  age: 28,
+  primary_account: "0469 999 688",
+  spending_tier: "medium",
+  goals: ["Du lịch Đà Lạt"],
+  prefs: { lang: "vi", emoji: true }
+}` },
+      flow: ['SLM', 'Memory · dài hạn'],
+    },
+    {
+      t: 2700, duration: 900,
+      edge: 'mem↔slm', packet: 'vector_search()',
+      activeBoxes: ['slm', 'memory'],
+      focus: 'memory:db',
+      title: '4. Tìm kiếm ngữ nghĩa các Q&A trước',
+      desc: 'Vector search tìm các câu hỏi tương tự trong quá khứ giúp SLM tái sử dụng văn phong và insight. Knowledge Graph liên kết thực thể (vd: "tháng này" → 2026-05).',
+      code: { lang: 'fn', body:
+`VectorDB.search(
+  query  = "phân tích chi tiêu tháng",
+  k      = 3,
+  filter = { user_id: 12 }
+)
+→ [
+  { score: 0.91, q: "chi tiêu tháng 4", id: "qa_8821" },
+  { score: 0.88, q: "phân tích tiền ăn", id: "qa_8814" },
+  { score: 0.82, q: "tổng kết tháng",   id: "qa_8729" },
+]` },
+      flow: ['SLM', 'Vector DB + Knowledge Graph'],
+    },
+    {
+      t: 3600, duration: 1000,
+      edge: null, packet: null,
+      activeBoxes: ['slm'],
+      title: '5. SLM lên kế hoạch gọi công cụ',
+      desc: 'Đã có đủ bối cảnh, Gemma 4 phát ra lệnh gọi hàm: "analyze_spending" với tham số month=2026-05 và group_by=category. Đây là tool-call có cấu trúc, không phải văn bản tự do.',
+      code: { lang: 'fn', body:
+`// Lệnh gọi công cụ do Gemma 4 phát ra
+{
+  tool: "analyze_spending",
+  args: {
+    user_id: 12,
+    period:  "2026-05",
+    group_by: "category",
+    compare_to: "previous_month"
+  }
+}` },
+      flow: ['SLM · lập kế hoạch'],
+    },
+    {
+      t: 4600, duration: 900,
+      edge: 'slm↔skills', packet: 'analyze_spending(…)',
+      activeBoxes: ['slm', 'skills'],
+      focus: 'skill:spending',
+      title: '6. Chuyển tới lớp Skills/Tools',
+      desc: 'Lớp Skills là kho các module năng lực. Bộ điều phối định tuyến lệnh gọi tới skill tương ứng (ở đây: "Phân tích chi tiêu") và truyền tham số.',
+      code: { lang: 'fn', body:
+`Skills.invoke(
+  name = "analyze_spending",
+  args = { user_id: 12, period: "2026-05",
+           group_by: "category",
+           compare_to: "previous_month" }
+)` },
+      flow: ['SLM', 'Skills/Tools · phân tích chi tiêu'],
+    },
+    {
+      t: 5500, duration: 1100,
+      edge: 'skills↔bank', packet: 'SELECT transactions',
+      activeBoxes: ['skills', 'bank'],
+      title: '7. Skill truy vấn Core Banking',
+      desc: 'Skill dịch yêu cầu thành lệnh gọi Core Banking, trả về giao dịch thô và tổng hợp theo danh mục trong kỳ. Mọi truy cập đều giới hạn trong phạm vi đồng ý của người dùng.',
+      code: { lang: 'sql', body:
+`-- Phát đi từ Skills.analyze_spending
+SELECT category,
+       SUM(amount)   AS total,
+       COUNT(*)      AS n
+FROM   ledger.transactions
+WHERE  user_id = 12
+  AND  posted_at BETWEEN '2026-05-01' AND '2026-05-31'
+  AND  direction = 'debit'
+GROUP  BY category;`
+      },
+      flow: ['Skills', 'Core Banking · sổ cái'],
+    },
+    {
+      t: 6600, duration: 900,
+      edge: 'skills↔bank', packet: '47 giao dịch', reverse: true,
+      activeBoxes: ['skills', 'bank'],
+      title: '8. Core Banking trả về tổng hợp',
+      desc: 'Core Banking phản hồi với các tổng hợp theo danh mục và so sánh với tháng trước. Skill định dạng dữ liệu này thành payload biểu đồ sẵn sàng hiển thị.',
+      code: { lang: 'json', body: json({
+        total:     8420000,
+        currency:  'VND',
+        previous:  9560000,
+        delta_pct: -11.92,
+        slices: [
+          { category: 'Ăn uống',   amount: 2700000, pct: 32 },
+          { category: 'Mua sắm',   amount: 1850000, pct: 22 },
+          { category: 'Di chuyển', amount: 1350000, pct: 16 },
+          { category: 'Hóa đơn',   amount: 1520000, pct: 18 },
+          { category: 'Khác',      amount: 1000000, pct: 12 }
+        ]
+      }) },
+      flow: ['Core Banking', 'Skills'],
+    },
+    {
+      t: 7500, duration: 900,
+      edge: 'slm↔skills', packet: 'payload biểu đồ', reverse: true,
+      activeBoxes: ['skills', 'slm'],
+      title: '9. Skill trả kết quả về SLM',
+      desc: 'Kết quả có kiểu dữ liệu rõ ràng được trả về SLM, kèm theo các thông số và ngữ cảnh ưu tiên (tiếng Việt, dùng emoji) của người dùng.',
+      code: { lang: 'fn', body:
+`Skills.result = {
+  type: "spending_breakdown",
+  summary: { total, delta_pct, … },
+  slices:  [ /* 5 danh mục */ ],
+  ui_hint: "donut+text+suggestion"
+}` },
+      flow: ['Skills', 'SLM'],
+    },
+    {
+      t: 8400, duration: 1500,
+      edge: 'user→slm', packet: null,
+      activeBoxes: ['slm', 'user'],
+      title: '10. SLM trả lời theo dòng (streaming)',
+      desc: 'Gemma 4 sinh câu trả lời tiếng Việt theo từng token, đính kèm payload biểu đồ dạng card có cấu trúc. Agent cũng đề xuất hành động tiếp theo (đặt hạn mức chi tiêu).',
+      code: { lang: 'json', body:
+`{
+  speak: "Tháng 5 bạn chi 8.420.000 ₫, ít hơn 12% so với tháng 4. Ăn uống chiếm 32% — muốn mình đặt hạn mức 2.5tr cho tháng 6 không? 😊",
+  card:  { type: "spending_chart", payload: { … } },
+  next_suggestions: [
+    "Giảm chi tiêu ăn uống",
+    "Xem chi tiêu tháng trước",
+    "Đặt hạn mức tháng sau"
+  ]
+}` },
+      flow: ['SLM', 'Thiết bị người dùng'],
+    },
+    {
+      t: 9900, duration: 1600,
+      edge: null, packet: null,
+      activeBoxes: ['user'],
+      title: '11. Buddy hiển thị biểu đồ',
+      desc: 'Giao diện chat hiển thị card biểu đồ, các chip gợi ý và câu nói tiếp theo. Memory ghi lại lượt mới vào bộ nhớ ngắn hạn và cập nhật vector index.',
+      code: { lang: 'fn', body:
+`Memory.append_turn({
+  user_id: 12,
+  role:    "assistant",
+  card:    "spending_chart",
+  ts:      "2026-05-23T09:42:14+07",
+})
+VectorDB.upsert("qa_8826")` },
+      flow: ['Hiển thị trong chat', 'Memory · ghi lại'],
+    },
+  ],
+};
+
+const SCENARIOS = { [SCENARIO_SPENDING.id]: SCENARIO_SPENDING };
+
+Object.assign(window, { LAYOUT, EDGES, SCENARIOS });
+
+  
+  </script>
+  <script type="text/babel">
+  // Inlined from arch/arch-nodes.jsx
+// arch-nodes.jsx — Box components for each architecture node
+
+function Box({ id, layout, active, selected, onClick, children, style }) {
+  const cls = ['arch-box', active && 'active', selected && 'selected'].filter(Boolean).join(' ');
+  return (
+    <div
+      className={cls}
+      data-id={id}
+      style={{
+        left: layout.x, top: layout.y, width: layout.w, height: layout.h,
+        ...style,
+      }}
+      onClick={onClick}
+    >
+      {children}
+    </div>
+  );
+}
+
+function MemoryBox({ active, selected, focus, onClick, onItemClick }) {
+  return (
+    <Box id="memory" layout={LAYOUT.memory} active={active} selected={selected} onClick={onClick}>
+      <div className="arch-box-header">
+        <div className="arch-box-icon memory">🧠</div>
+        <div style={{ flex: 1 }}>
+          <div className="arch-box-title">Lớp Memory</div>
+          <div className="arch-box-subtitle">Quản lý ngữ cảnh · kho bối cảnh</div>
+        </div>
+        <span className="arch-tag edge">trên thiết bị</span>
+      </div>
+      <div className="arch-box-body" style={{ gap: 10 }}>
+        <div className={'arch-subcard' + (focus === 'memory:short' ? ' active' : '')}
+             onClick={(e)=>{e.stopPropagation(); onItemClick && onItemClick('memory:short');}}>
+          <h4>💬 Ngắn hạn</h4>
+          <p>Bối cảnh hội thoại — vài lượt gần nhất.</p>
+          <div className="arch-mono" style={{ marginTop: 4, lineHeight: 1.5 }}>
+            {'{user_id: 12, q: "Tôi muốn chuyển 5tr cho Trang"}'}<br/>
+            {'{user_id: 12, q: "Thôi, chỉ cần chuyển 3tr nhé"}'}
+          </div>
+        </div>
+        <div className={'arch-subcard' + (focus === 'memory:long' ? ' active' : '')}
+             onClick={(e)=>{e.stopPropagation(); onItemClick && onItemClick('memory:long');}}>
+          <h4>👤 Dài hạn</h4>
+          <p>Hồ sơ người dùng + lịch sử hành động.</p>
+          <div className="arch-mono" style={{ marginTop: 4, lineHeight: 1.5 }}>
+            {'{country: "VN", age: 28, goals: ["Đà Lạt"]}'}<br/>
+            {'{ts: "12123", action: "Mở TK vay 50tr"}'}
+          </div>
+        </div>
+        <div className={'arch-subcard' + (focus === 'memory:db' ? ' active' : '')}
+             onClick={(e)=>{e.stopPropagation(); onItemClick && onItemClick('memory:db');}}>
+          <h4>🗄️ Cơ sở dữ liệu</h4>
+          <p style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 2 }}>
+            <span style={{
+              padding: '2px 6px', borderRadius: 6, background: 'var(--peach-100)',
+              color: 'var(--orange-700)', fontSize: 10, fontWeight: 700, letterSpacing: 0.3,
+            }}>VECTOR DB</span>
+            <span style={{
+              padding: '2px 6px', borderRadius: 6, background: '#DBE7FF',
+              color: '#2A4FAB', fontSize: 10, fontWeight: 700, letterSpacing: 0.3,
+            }}>KNOWLEDGE GRAPH</span>
+          </p>
+          <p>Truy hồi ngữ nghĩa & liên kết thực thể.</p>
+        </div>
+      </div>
+    </Box>
+  );
+}
+
+function SLMBox({ active, selected, onClick }) {
+  return (
+    <Box id="slm" layout={LAYOUT.slm} active={active} selected={selected} onClick={onClick}>
+      <div className="arch-box-header">
+        <div className="arch-box-icon slm">✨</div>
+        <div style={{ flex: 1 }}>
+          <div className="arch-box-title">Small Language Model</div>
+          <div className="arch-box-subtitle">Lõi suy luận + gọi công cụ</div>
+        </div>
+      </div>
+      <div className="arch-box-body" style={{ gap: 8 }}>
+        <div className="arch-subcard" style={{ background: 'var(--peach-50)', borderColor: 'var(--orange-300)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 18 }}>📱</span>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink-900)' }}>Gemma 4</div>
+              <div style={{ fontSize: 10.5, color: 'var(--ink-500)' }}>~2B params · chạy trên NPU của iPhone</div>
+            </div>
+            <span className="arch-tag edge">EDGE</span>
+          </div>
+        </div>
+        <div className="arch-subcard">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span style={{ fontSize: 18 }}>☁️</span>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink-900)' }}>SHB-LLM-70B</div>
+              <div style={{ fontSize: 10.5, color: 'var(--ink-500)' }}>Đám mây · dự phòng cho suy luận phức tạp</div>
+            </div>
+            <span className="arch-tag server">SERVER</span>
+          </div>
+        </div>
+        <div style={{
+          display: 'flex', gap: 6, flexWrap: 'wrap',
+          padding: '6px 2px 0', fontSize: 11, color: 'var(--ink-500)',
+        }}>
+          <span style={{ fontWeight: 600 }}>Hỗ trợ:</span>
+          <span>gọi hàm</span>·<span>streaming</span>·<span>định tuyến công cụ</span>·<span>VI/EN</span>
+        </div>
+      </div>
+    </Box>
+  );
+}
+
+function SkillsBox({ active, selected, focus, onClick, onItemClick }) {
+  const skills = [
+    { id: 'lookup',   icon: '💳', name: 'Tra cứu tài khoản / số dư', sub: 'accounts.get_balance, list_cards' },
+    { id: 'transfer', icon: '💸', name: 'Chuyển tiền thông minh',     sub: 'transfers.create, schedule' },
+    { id: 'spending', icon: '📊', name: 'Phân tích chi tiêu',          sub: 'insights.analyze_spending', glow: true },
+    { id: 'savings',  icon: '🎯', name: 'Tư vấn tiết kiệm',            sub: 'savings.recommend, set_goal' },
+    { id: 'lixi',     icon: '🧧', name: 'Lì xì điện tử',                sub: 'lixi.send, schedule_tet' },
+  ];
+  return (
+    <Box id="skills" layout={LAYOUT.skills} active={active} selected={selected} onClick={onClick}>
+      <div className="arch-box-header">
+        <div className="arch-box-icon skills">🧰</div>
+        <div style={{ flex: 1 }}>
+          <div className="arch-box-title">Lớp Skills / Tools</div>
+          <div className="arch-box-subtitle">Danh mục kỹ năng — dễ mở rộng</div>
+        </div>
+        <span className="arch-tag runtime">runtime</span>
+      </div>
+      <div className="arch-box-body" style={{ gap: 8 }}>
+        {skills.map(s => {
+          const isFocus = focus === 'skill:' + s.id;
+          return (
+            <div
+              key={s.id}
+              className={'arch-subcard' + (isFocus ? ' active' : '')}
+              onClick={(e)=>{e.stopPropagation(); onItemClick && onItemClick('skill:' + s.id);}}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <div style={{
+                  width: 30, height: 30, borderRadius: 8,
+                  background: isFocus ? 'var(--orange-500)' : '#fff',
+                  border: isFocus ? 'none' : '1px solid var(--ink-100)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  fontSize: 14,
+                  transition: 'background 200ms',
+                }}>{s.icon}</div>
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 700, color: 'var(--ink-900)' }}>{s.name}</div>
+                  <div className="arch-mono" style={{ fontSize: 10.5, marginTop: 1 }}>{s.sub}</div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+        <div className="arch-subcard" style={{
+          borderStyle: 'dashed', borderWidth: 1.5, background: 'transparent',
+          alignItems: 'center', justifyContent: 'center', flexDirection: 'row',
+          color: 'var(--ink-500)', cursor: 'pointer',
+        }}>
+          <span style={{ fontSize: 16 }}>＋</span>
+          <span style={{ fontSize: 12, fontWeight: 600 }}>Thêm skill — gian lận, FX, vay...</span>
+        </div>
+      </div>
+    </Box>
+  );
+}
+
+function CoreBankingBox({ active, selected, onClick }) {
+  return (
+    <Box id="bank" layout={LAYOUT.bank} active={active} selected={selected} onClick={onClick}>
+      <div className="arch-box-header">
+        <div className="arch-box-icon bank">🏦</div>
+        <div style={{ flex: 1 }}>
+          <div className="arch-box-title">Core Banking</div>
+          <div className="arch-box-subtitle">Nguồn dữ liệu chuẩn · sổ cái, tài khoản, KYC</div>
+        </div>
+        <span className="arch-tag" style={{ background:'#F2E5FF', color:'#5B2A8C' }}>bảo mật</span>
+      </div>
+      <div className="arch-box-body" style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+        <span className="arch-pill"><span className="ico">⛁</span>Sổ cái</span>
+        <span className="arch-pill"><span className="ico">👥</span>KYC</span>
+        <span className="arch-pill"><span className="ico">💳</span>Thẻ</span>
+        <span className="arch-pill"><span className="ico">⚖️</span>Hạn mức</span>
+        <span className="arch-pill"><span className="ico">📜</span>Nhật ký</span>
+      </div>
+    </Box>
+  );
+}
+
+function UserNode({ active, query }) {
+  return (
+    <div
+      className="arch-userbubble"
+      style={{
+        left: LAYOUT.user.x + (LAYOUT.user.w / 2),
+        top: LAYOUT.user.y - 8,
+        transform: 'translateX(-50%)',
+        width: LAYOUT.user.w,
+        minHeight: LAYOUT.user.h,
+        opacity: active ? 1 : 0.55,
+        borderColor: active ? 'var(--orange-400)' : 'var(--ink-100)',
+        boxShadow: active ? 'var(--shadow-glow)' : 'var(--shadow-card)',
+        transition: 'all 240ms',
+      }}
+    >
+      {query}
+    </div>
+  );
+}
+
+Object.assign(window, { Box, MemoryBox, SLMBox, SkillsBox, CoreBankingBox, UserNode });
+
+  
+  </script>
+  <script type="text/babel">
+  // Inlined from arch/arch-edges.jsx
+// arch-edges.jsx — Explicit orthogonal edges (no curves, always aligned)
+
+// For each edge, return { a, b } where both points share an x OR y so the
+// connecting line is guaranteed straight horizontal or vertical.
+function getEdgePoints(edgeId) {
+  const m = LAYOUT.memory, s = LAYOUT.slm, k = LAYOUT.skills, b = LAYOUT.bank, u = LAYOUT.user;
+  const slmCx  = s.x + s.w/2;
+  const slmCy  = s.y + s.h/2;
+  const bankCx = b.x + b.w/2;
+  const bankCy = b.y + b.h/2;
+  const userCx = u.x + u.w/2;
+
+  switch (edgeId) {
+    case 'user→slm':
+      return { a: { x: userCx, y: u.y + u.h + 8 }, b: { x: slmCx,   y: s.y } };
+    case 'mem↔slm':
+      return { a: { x: m.x + m.w, y: slmCy },  b: { x: s.x,     y: slmCy } };
+    case 'slm↔skills':
+      return { a: { x: s.x + s.w, y: slmCy },  b: { x: k.x,     y: slmCy } };
+    case 'mem↔bank':
+      return { a: { x: m.x + m.w, y: bankCy }, b: { x: b.x,     y: bankCy } };
+    case 'skills↔bank':
+      return { a: { x: k.x,       y: bankCy }, b: { x: b.x+b.w, y: bankCy } };
+    case 'slm↔bank':
+      return { a: { x: slmCx,     y: s.y+s.h },b: { x: bankCx,  y: b.y } };
+  }
+  return null;
+}
+
+function ArchEdges({ activeEdgeId, packetLabel, packetT, reverse, w, h }) {
+  return (
+    <svg className="arch-svg" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6"
+                orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--orange-500)" />
+        </marker>
+        <marker id="arrow-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6"
+                orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(180,130,90,0.55)" />
+        </marker>
+      </defs>
+
+      {EDGES.map(e => {
+        const pts = getEdgePoints(e.id);
+        if (!pts) return null;
+        const isActive = e.id === activeEdgeId;
+        // For active edges, draw direction depends on reverse flag.
+        // The arrowhead lands at the destination (or at source if reversed).
+        const arrowAtEnd = !isActive || !reverse;
+        return (
+          <line key={e.id}
+            x1={pts.a.x} y1={pts.a.y} x2={pts.b.x} y2={pts.b.y}
+            className={'arch-edge' + (isActive ? ' active' : '')}
+            markerEnd={arrowAtEnd ? (isActive ? 'url(#arrow)' : 'url(#arrow-muted)') : undefined}
+            markerStart={!arrowAtEnd ? 'url(#arrow)' : undefined}
+          />
+        );
+      })}
+
+      {activeEdgeId && (() => {
+        const pts = getEdgePoints(activeEdgeId);
+        if (!pts) return null;
+        const t = Math.max(0.06, Math.min(0.94, reverse ? (1 - packetT) : packetT));
+        const px = pts.a.x + (pts.b.x - pts.a.x) * t;
+        const py = pts.a.y + (pts.b.y - pts.a.y) * t;
+        return (
+          <g style={{ pointerEvents: 'none' }}>
+            <circle cx={px} cy={py} r={14} fill="rgba(251,122,31,0.18)" />
+            <circle cx={px} cy={py} r={7}  className="arch-packet" />
+            {packetLabel && <PacketLabel x={px} y={py} text={packetLabel}
+                                          vertical={pts.a.x === pts.b.x} />}
+          </g>
+        );
+      })()}
+    </svg>
+  );
+}
+
+function PacketLabel({ x, y, text, vertical }) {
+  const w = Math.min(280, Math.max(60, text.length * 6.6 + 18));
+  const h = 22;
+  // For horizontal edges, label sits above. For vertical edges, label sits to the right.
+  const offX = vertical ? (w/2 + 16) : 0;
+  const offY = vertical ? 0 : -26;
+  return (
+    <g>
+      <rect className="arch-packet-bg"
+            x={x - w/2 + offX} y={y + offY - h/2}
+            width={w} height={h} rx={11} />
+      <text className="arch-packet-label"
+            x={x + offX} y={y + offY + 4}
+            textAnchor="middle">{text}</text>
+    </g>
+  );
+}
+
+Object.assign(window, { ArchEdges, getEdgePoints });
+
+  
+  </script>
+  <script type="text/babel">
+  // Inlined from arch/arch-app.jsx
+// arch-app.jsx — Main architecture diagram app
+
+// Simple syntax-tinter for the code block
+function highlightCode(body, lang) {
+  if (!body) return null;
+  // Token regexes per "language"
+  let html = body.
+  replace(/&/g, '&amp;').
+  replace(/</g, '&lt;').
+  replace(/>/g, '&gt;');
+
+  if (lang === 'json') {
+    html = html.
+    replace(/(&quot;[^&]*?&quot;)\s*:/g, (m) => `<span class="tok-key">${m}</span>`).
+    replace(/:\s*(&quot;[^&]*?&quot;)/g, (_, s) => `: <span class="tok-str">${s}</span>`).
+    replace(/:\s*(-?\d+\.?\d*)/g, (_, n) => `: <span class="tok-num">${n}</span>`);
+  } else if (lang === 'fn') {
+    html = html.
+    replace(/\/\/.*$/gm, (m) => `<span class="tok-com">${m}</span>`).
+    replace(/\b([A-Z][A-Za-z0-9_]*\.[a-z_][A-Za-z0-9_]*)\b/g, (m) => `<span class="tok-fn">${m}</span>`).
+    replace(/(&quot;[^&]*?&quot;)/g, (m) => `<span class="tok-str">${m}</span>`).
+    replace(/\b(-?\d+\.?\d*)\b/g, (m) => `<span class="tok-num">${m}</span>`).
+    replace(/\b([a-z_][a-z_0-9]*)\s*=/g, (m) => `<span class="tok-key">${m}</span>`);
+  } else if (lang === 'sql') {
+    const kw = /\b(SELECT|FROM|WHERE|GROUP BY|AND|OR|BETWEEN|AS|SUM|COUNT)\b/g;
+    html = html.
+    replace(/--.*$/gm, (m) => `<span class="tok-com">${m}</span>`).
+    replace(kw, (m) => `<span class="tok-fn">${m}</span>`).
+    replace(/'[^']*'/g, (m) => `<span class="tok-str">${m}</span>`).
+    replace(/\b(-?\d+\.?\d*)\b/g, (m) => `<span class="tok-num">${m}</span>`);
+  }
+  return <pre className="arch-code" dangerouslySetInnerHTML={{ __html: html }} />;
+}
+
+// Convert a global time `t` into the active step index + within-step progress
+function stepAt(scenario, t) {
+  let active = 0;
+  for (let i = 0; i < scenario.steps.length; i++) {
+    const s = scenario.steps[i];
+    if (t >= s.t && t < s.t + s.duration) {
+      return { idx: i, progress: (t - s.t) / s.duration };
+    }
+    if (t >= s.t) active = i;
+  }
+  return { idx: active, progress: t >= scenario.steps[active].t + scenario.steps[active].duration ? 1 : 0 };
+}
+
+function ArchApp() {
+  const scenario = SCENARIOS.spending;
+  const totalSteps = scenario.steps.length;
+
+  const [stepIdx, setStepIdx] = React.useState(0);
+  const [packetT, setPacketT] = React.useState(0);
+  const [selectedBox, setSelectedBox] = React.useState(null);
+
+  // Animate packet from 0 → 1 over ~900ms whenever stepIdx changes (if step has an edge)
+  React.useEffect(() => {
+    const step = scenario.steps[stepIdx];
+    if (!step?.edge) {
+      setPacketT(1);
+      return;
+    }
+    setPacketT(0);
+    let raf, start;
+    const dur = 900;
+    const tick = (now) => {
+      if (!start) start = now;
+      const t = Math.min(1, (now - start) / dur);
+      setPacketT(t);
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [stepIdx]);
+
+  const step = scenario.steps[stepIdx];
+
+  // Auto-scale canvas to fit viewport
+  const stageRef = React.useRef(null);
+  const canvasRef = React.useRef(null);
+  React.useEffect(() => {
+    const resize = () => {
+      const stage = stageRef.current,can = canvasRef.current;
+      if (!stage || !can) return;
+      const pad = 32;
+      const s = Math.min(
+        (stage.clientWidth - pad) / 1440,
+        (stage.clientHeight - pad) / 900,
+        1
+      );
+      can.style.transform = `scale(${s})`;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+    return () => window.removeEventListener('resize', resize);
+  }, []);
+
+  const goPrev = () => setStepIdx((i) => Math.max(0, i - 1));
+  const goNext = () => setStepIdx((i) => Math.min(totalSteps - 1, i + 1));
+  const reset = () => setStepIdx(0);
+
+  const isActive = (boxId) => step?.activeBoxes?.includes(boxId);
+  const focus = step?.focus;
+
+  return (
+    <div className="arch-stage" ref={stageRef}>
+      <div className="arch-canvas" ref={canvasRef}>
+        {/* Top bar */}
+        <div className="arch-topbar">
+          <div className="arch-title">
+            <div className="arch-mark">SB</div>
+            <div className="arch-title-text">
+              <h1>SHBuddy — Agentic Banking</h1>
+              <p>Mô tả luồng hoạt động của SHBuddy cho một tác vụ cụ thể </p>
+            </div>
+          </div>
+          <div style={{ flex: 1 }} />
+          <div className="arch-scenario-picker">
+            <span style={{ fontSize: 11, color: 'var(--ink-500)', fontWeight: 600,
+              textTransform: 'uppercase', letterSpacing: 0.5 }}>Kịch bản</span>
+            <select value={scenario.id} onChange={() => {}}>
+              <option value="spending">Phân tích chi tiêu tháng này</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="arch-body">
+          <div className="arch-diagram">
+            <UserNode active={isActive('user')} query={scenario.user} />
+            <MemoryBox active={isActive('memory')}
+            selected={selectedBox === 'memory'}
+            focus={focus}
+            onClick={() => setSelectedBox(selectedBox === 'memory' ? null : 'memory')} />
+            <SLMBox active={isActive('slm')}
+            selected={selectedBox === 'slm'}
+            onClick={() => setSelectedBox(selectedBox === 'slm' ? null : 'slm')} />
+            <SkillsBox active={isActive('skills')}
+            selected={selectedBox === 'skills'}
+            focus={focus}
+            onClick={() => setSelectedBox(selectedBox === 'skills' ? null : 'skills')} />
+            <CoreBankingBox active={isActive('bank')}
+            selected={selectedBox === 'bank'}
+            onClick={() => setSelectedBox(selectedBox === 'bank' ? null : 'bank')} />
+
+            <ArchEdges
+              activeEdgeId={step?.edge}
+              packetLabel={step?.packet}
+              packetT={packetT}
+              reverse={step?.reverse}
+              w={LAYOUT.canvas.w} h={LAYOUT.canvas.h} />
+            
+
+            {/* Stepper controls */}
+            <div className="arch-timeline">
+              <button className="arch-play-btn secondary" onClick={reset} aria-label="Reset">
+                ⟲
+              </button>
+
+              <div className="arch-timeline-info">
+                <div className="step">Bước {stepIdx + 1} / {totalSteps}</div>
+                <div className="label">{step?.title || ''}</div>
+              </div>
+
+              <div className="arch-step-dots">
+                {scenario.steps.map((_, i) =>
+                <button key={i}
+                className={'arch-step-dot' + (i === stepIdx ? ' active' : i < stepIdx ? ' passed' : '')}
+                onClick={() => setStepIdx(i)}
+                aria-label={`Bước ${i + 1}`} />
+                )}
+              </div>
+
+              <div className="arch-nav">
+                <button className="arch-nav-btn"
+                onClick={goPrev}
+                disabled={stepIdx === 0}>‹ Trước</button>
+                <button className="arch-nav-btn primary"
+                onClick={goNext}
+                disabled={stepIdx === totalSteps - 1}>Tiếp ›</button>
+              </div>
+            </div>
+          </div>
+
+          {/* Side detail panel */}
+          <div className="arch-side">
+            <DetailPanel scenario={scenario} step={step} idx={stepIdx} selectedBox={selectedBox} />
+          </div>
+        </div>
+      </div>
+    </div>);
+
+}
+
+function DetailPanel({ scenario, step, idx, selectedBox }) {
+  // If user clicked a box, override step with the box's description
+  const showStep = !selectedBox && step;
+  return (
+    <div className="arch-panel">
+      {showStep &&
+      <>
+          <div className="arch-panel-step">
+            <div className="num">Bước {idx + 1} / {scenario.steps.length}</div>
+            <div className="title">{step.title}</div>
+            <div className="desc">{step.desc}</div>
+            {step.flow &&
+          <div className="arch-flow" style={{ marginTop: 4 }}>
+                {step.flow.map((f, i) =>
+            <React.Fragment key={i}>
+                    {i > 0 && <span>→</span>}
+                    <span className={i === step.flow.length - 1 ? 'to' : 'from'}>{f}</span>
+                  </React.Fragment>
+            )}
+              </div>
+          }
+          </div>
+
+          <div className="arch-panel-section">
+            <h3>Về yêu cầu này</h3>
+            <p style={{ fontSize: 12, color: 'var(--ink-700)', lineHeight: 1.5, margin: 0 }}>
+              {scenario.description}
+            </p>
+          </div>
+        </>
+      }
+
+      {selectedBox && <BoxDetail id={selectedBox} />}
+
+      <div className="arch-panel-section" style={{ marginTop: 'auto', paddingTop: 16, borderTop: '1px solid var(--ink-100)' }}>
+        <h3>Chú thích</h3>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, color: 'var(--ink-700)' }}>
+          <Legend color="#FB7A1F" label="Node / cạnh đang hoạt động ở bước hiện tại" />
+          <Legend color="rgba(180,130,90,0.45)" label="Cạnh không hoạt động" dashed />
+          <Legend color="#FFB266" label="Mục con đang được tập trung" filled />
+        </div>
+      </div>
+    </div>);
+
+}
+
+function Legend({ color, label, dashed, filled }) {
+  return (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+      <span style={{
+        width: 22, height: 4, borderRadius: 2,
+        background: filled ? color : 'transparent',
+        borderTop: !filled ? `2.5px ${dashed ? 'dashed' : 'solid'} ${color}` : 'none',
+        flexShrink: 0
+      }} />
+      <span>{label}</span>
+    </div>);
+
+}
+
+function BoxDetail({ id }) {
+  const info = {
+    memory: {
+      title: 'Lớp Memory',
+      desc: 'Lưu giữ toàn bộ ngữ cảnh tồn tại qua các lượt hội thoại. Ngắn hạn lo cuộc hội thoại hiện tại; dài hạn giữ hồ sơ, mục tiêu và lịch sử; các cơ sở dữ liệu cung cấp truy hồi ngữ nghĩa và có cấu trúc.',
+      bullets: [
+      'Ngắn hạn: ring buffer trong tiến trình, các lượt gần nhất',
+      'Dài hạn: kho tài liệu mã hoá (hồ sơ, lịch sử)',
+      'Vector DB: embedding để truy hồi theo ngữ nghĩa',
+      'Knowledge Graph: thực thể có kiểu (người, tài khoản, địa điểm)']
+
+    },
+    slm: {
+      title: 'Small Language Model',
+      desc: 'Bộ não của SHBuddy. Gemma 4 (~2B params) chạy trực tiếp trên thiết bị cho độ trễ thấp và bảo mật; SHB-LLM-70B chạy trên đám mây cho các suy luận phức tạp.',
+      bullets: [
+      'Mô hình Edge: Gemma 4 chạy trên NPU của iPhone (~50ms token đầu)',
+      'Mô hình Server: SHB-LLM-70B (Cài đặt → Chế độ Server)',
+      'Gọi hàm: phát ra tool-call có kiểu, không phải văn bản tự do',
+      'Streaming: trả lời theo từng token tới giao diện chat']
+
+    },
+    skills: {
+      title: 'Lớp Skills / Tools',
+      desc: 'Registry các module năng lực mà SLM có thể gọi. Mỗi skill là một hàm có kiểu rõ ràng với đầu vào / đầu ra / phạm vi truy cập. Thêm skill mới không cần huấn luyện lại.',
+      bullets: [
+      'Đăng ký plug-and-play (metadata khai báo)',
+      'Phạm vi / sự đồng ý / giới hạn cho từng skill',
+      'Kết hợp: skill có thể gọi skill khác',
+      'Tương lai: gian lận, FX, vay, đầu tư, hỗ trợ']
+
+    },
+    bank: {
+      title: 'Core Banking',
+      desc: 'Nguồn dữ liệu chuẩn của ngân hàng. Buddy không bao giờ tự bịa số dư hay tự ý chuyển tiền — mọi thông tin đều đến từ đây và mọi thao tác ghi đều được lưu nhật ký.',
+      bullets: [
+      'Sổ cái: nguồn chuẩn cho mọi giao dịch',
+      'Các hệ thống con KYC + Thẻ + Hạn mức',
+      'Nhật ký toàn vẹn của mọi hành động Buddy khởi tạo',
+      'Cách ly nghiêm ngặt: chỉ Skills mới được nói chuyện với Core']
+
+    }
+  }[id];
+  if (!info) return null;
+  return (
+    <>
+      <div className="arch-panel-step" style={{ background: 'linear-gradient(135deg, #FFF6EE, #FFE8D2)' }}>
+        <div className="num">Thành phần</div>
+        <div className="title">{info.title}</div>
+        <div className="desc">{info.desc}</div>
+      </div>
+      <div className="arch-panel-section">
+        <h3>Ghi chú</h3>
+        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12.5, color: 'var(--ink-700)', lineHeight: 1.6 }}>
+          {info.bullets.map((b, i) => <li key={i}>{b}</li>)}
+        </ul>
+      </div>
+    </>);
+
+}
+
+ReactDOM.createRoot(document.getElementById('root-arch')).render(<ArchApp />);
+  
+  </script>
+</body>
+</html>
