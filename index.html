@@ -2989,7 +2989,7 @@ function App() {
     voiceId: false
   });
 
-  const PHONE_W = 473, PHONE_H = 844;
+  const PHONE_H = 844, PHONE_W = Math.round(PHONE_H * 0.68);
 
   React.useEffect(() => {
     const resize = () => {
@@ -3024,7 +3024,7 @@ function App() {
 
   return (
     <div className="stage" data-screen-label={screenLabel}>
-      <div className="phone-fit" ref={fitRef} style={{ width: '484px' }}>
+      <div className="phone-fit" ref={fitRef} style={{ width: PHONE_W + 'px' }}>
         <IOSDevice width={PHONE_W} height={PHONE_H} dark={false} title={undefined}>
           <div className="shb-screen">
             {screen === 'welcome' && (
